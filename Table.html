@@ -1,0 +1,4533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3K Barbershop • Studio</title>
+  <link rel="icon" type="image/png" href="3k.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #070708;
+      --bg-surface: #0f1012;
+      --bg-elevated: #16171a;
+      --text-primary: #f2f2f4;
+      --text-muted: #989aa0;
+      --border: #26282d;
+      --chrome-light: #e5e7eb;
+      --chrome-mid: #8b8f98;
+      --chrome-dark: #25272c;
+      --status-green: #22c55e;
+      --status-amber: #d97706;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================
+       VISTA 2: FLUJO DE RESERVA (MODO OSCURO)
+    ========================================= */
+    .booking-view {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .booking-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 7, 8, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .booking-header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .btn-back:hover {
+      background: var(--bg-elevated);
+      border-color: var(--chrome-mid);
+    }
+
+    .btn-reset-demo {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color var(--transition), border-color var(--transition);
+    }
+
+    .btn-reset-demo:hover {
+      color: var(--text-primary);
+      border-color: var(--chrome-mid);
+    }
+
+    .booking-brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--chrome-light);
+    }
+
+    .booking-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .booking-intro h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .booking-intro p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Barra de progreso de pasos */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .step-pill.active {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+    }
+
+    .step-pill.done {
+      background: var(--bg-elevated);
+      border-color: var(--chrome-mid);
+      color: var(--text-primary);
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .step-pill.active .step-num {
+      background: var(--chrome-light);
+      border-color: var(--chrome-light);
+      color: var(--bg-base);
+    }
+
+    /* Tarjeta de paso oscura */
+    .step-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .step-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .step-card-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .step-card-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Carrusel horizontal de fechas */
+    .dates-carousel-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .dates-nav-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .dates-nav-btn:hover {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+    }
+
+    .dates-grid {
+      flex: 1;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 10px;
+      padding: 4px 2px 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--chrome-dark) var(--bg-base);
+    }
+
+    .dates-grid::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .dates-grid::-webkit-scrollbar-track {
+      background: var(--bg-base);
+      border-radius: 999px;
+    }
+
+    .dates-grid::-webkit-scrollbar-thumb {
+      background: var(--chrome-dark);
+      border-radius: 999px;
+    }
+
+    .dates-grid::-webkit-scrollbar-thumb:hover {
+      background: var(--chrome-mid);
+    }
+
+    .date-tile {
+      flex: 0 0 88px;
+      scroll-snap-align: start;
+      aspect-ratio: 1 / 1.1;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .date-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--chrome-mid);
+      background: var(--chrome-dark);
+    }
+
+    .date-tile.selected {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+      box-shadow: inset 0 0 0 1px var(--chrome-light);
+    }
+
+    .date-tile.full {
+      background: var(--bg-base);
+      border-color: var(--border);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .date-dow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .date-tile.selected .date-dow {
+      color: var(--chrome-light);
+    }
+
+    .date-num {
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .date-spots {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--chrome-light);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .date-tile.selected .date-spots {
+      background: var(--bg-base);
+      border-color: var(--chrome-mid);
+      color: var(--chrome-light);
+    }
+
+    .date-tile.full .date-spots {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-sm {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dot-free { background: var(--chrome-light); }
+    .dot-pending { background: var(--status-amber); }
+    .dot-booked { background: var(--chrome-dark); border: 1px solid var(--border); }
+
+    /* Cuadrícula de horarios */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 10px;
+    }
+
+    .slot-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all var(--transition);
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--chrome-mid);
+      background: var(--chrome-dark);
+      transform: translateY(-1px);
+    }
+
+    .slot-btn.selected {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+      box-shadow: inset 0 0 0 1px var(--chrome-light);
+    }
+
+    .slot-time {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .slot-state {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slot-btn.selected .slot-state {
+      color: var(--chrome-light);
+      font-weight: 700;
+    }
+
+    .slot-btn.pending {
+      background: #1b160e;
+      border-color: #4a3717;
+      color: #d4b06a;
+      cursor: not-allowed;
+    }
+
+    .slot-btn.pending .slot-state {
+      color: #c29a4c;
+      font-weight: 600;
+    }
+
+    .slot-btn.booked {
+      background: var(--bg-base);
+      border-color: var(--border);
+      color: var(--text-muted);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .slot-btn.booked .slot-state {
+      color: var(--text-muted);
+    }
+
+    /* Paso 2: Servicios */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .service-card {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all var(--transition);
+    }
+
+    .service-card:hover {
+      border-color: var(--chrome-mid);
+      background: var(--chrome-dark);
+    }
+
+    .service-card.selected {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+      box-shadow: inset 0 0 0 1px var(--chrome-light);
+    }
+
+    .service-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .service-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .service-price-wrap {
+      text-align: right;
+      line-height: 1.15;
+    }
+
+    .service-price {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .service-price-ves {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .service-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .service-card.selected .service-meta,
+    .service-card.selected .service-price-ves {
+      color: var(--chrome-light);
+    }
+
+    /* Paso 3: Formulario */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 14px;
+      color: var(--text-primary);
+      color-scheme: dark;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .field textarea {
+      width: 100%;
+      min-height: 240px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      resize: vertical;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--chrome-light);
+      background: var(--chrome-dark);
+    }
+
+    .field select option {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--chrome-light);
+      background: var(--chrome-dark);
+    }
+
+    .field input:-webkit-autofill,
+    .field input:-webkit-autofill:hover,
+    .field input:-webkit-autofill:focus,
+    .field select:-webkit-autofill {
+      -webkit-text-fill-color: var(--text-primary);
+      -webkit-box-shadow: 0 0 0 1000px var(--bg-elevated) inset;
+      box-shadow: 0 0 0 1000px var(--bg-elevated) inset;
+      border: 1px solid var(--border);
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    .summary-box {
+      margin-top: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .summary-item small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .summary-item strong {
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .step-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-light {
+      height: 48px;
+      padding: 0 24px;
+      border: 1px solid var(--chrome-mid);
+      border-radius: var(--radius-sm);
+      background: var(--chrome-dark);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition), transform var(--transition), border-color var(--transition);
+    }
+
+    .btn-light:hover:not(:disabled) {
+      border-color: var(--chrome-light);
+      background: var(--chrome-mid);
+      transform: translateY(-1px);
+    }
+
+    .btn-light:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-outline-dark {
+      height: 48px;
+      padding: 0 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline-dark:hover {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-mid);
+    }
+
+    /* Banner de confirmación oscuro */
+    .confirm-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--chrome-mid);
+      border-radius: var(--radius-md);
+      padding: 30px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .confirm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1b160e;
+      color: #d4b06a;
+      border: 1px solid #4a3717;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .confirm-box h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .confirm-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 500px;
+      line-height: 1.55;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      color-scheme: dark;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Fondo de cuadrícula sutil */
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(229, 231, 235, 0.05) 0%, transparent 58%),
+        linear-gradient(to right, rgba(38, 40, 45, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(38, 40, 45, 0.55) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      background-position: center center, center top, center top;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Sin scroll en el home en escritorio */
+    @media (min-width: 900px) {
+      body.home-active {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* =========================================
+       VISTA 1: HOME (100vh / 100dvh, SIN NAV)
+    ========================================= */
+    .home-view {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (min-width: 900px) {
+      .home-view {
+        height: 100vh;
+        height: 100dvh;
+      }
+    }
+
+    /* Línea superior de estado en vivo */
+    .live-strip {
+      width: 100%;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 7, 8, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-shrink: 0;
+      z-index: 30;
+      position: relative;
+    }
+
+    /* Botón de menú desplegable (lado izquierdo) */
+    .nav-menu-wrap {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+    }
+
+    .btn-menu-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .btn-menu-icon:hover {
+      background: var(--bg-elevated);
+      border-color: var(--chrome-mid);
+    }
+
+    .nav-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 184px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .nav-dropdown-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .nav-dropdown-item:hover {
+      background: var(--bg-elevated);
+      color: var(--chrome-light);
+    }
+
+    /* Modales full viewport */
+    .full-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 7, 8, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .full-modal-header {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .full-modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--chrome-light);
+    }
+
+    .btn-modal-close {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .btn-modal-close:hover {
+      background: var(--bg-elevated);
+      border-color: var(--chrome-light);
+      transform: scale(1.04);
+    }
+
+    .full-modal-body {
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      padding: 32px 0;
+    }
+
+    .modal-row-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .modal-row-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .modal-row-value {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .btn-copy-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--chrome-light);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .btn-copy-chip:hover {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+    }
+
+    .modal-qr-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .modal-qr-box {
+      width: min(220px, 60vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px dashed var(--chrome-mid);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text-muted);
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .modal-qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .modal-qr-caption {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-green);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: var(--status-green);
+      opacity: 0.4;
+      animation: pulseDot 2s ease-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0% { transform: scale(0.7); opacity: 0.55; }
+      75% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    .live-client {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Contenedor principal del Home */
+    .home-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    /* Móvil (póster vertical centrado) */
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .emblem-3k {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: clamp(68px, 16vw, 138px);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, var(--chrome-light) 0%, var(--chrome-mid) 48%, var(--chrome-dark) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 1px 0 rgba(229, 231, 235, 0.2));
+      user-select: none;
+    }
+
+    .emblem-sub {
+      margin-top: 8px;
+      font-size: clamp(10px, 2.4vw, 14px);
+      font-weight: 500;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: var(--chrome-light);
+      text-indent: 0.42em;
+    }
+
+    /* Ilustración central SVG */
+    .art-block {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .art-svg {
+      width: min(82vw, 330px);
+      height: auto;
+      max-height: 44vh;
+      filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.72));
+    }
+
+    /* Bloque de botón + barra de info */
+    .cta-block {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Botón metálico plateado */
+    .btn-metal {
+      width: 100%;
+      min-height: 68px;
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--chrome-light);
+      background: linear-gradient(180deg, var(--chrome-light) 0%, var(--chrome-mid) 100%);
+      color: var(--bg-base);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(229, 231, 235, 0.8),
+        inset 0 -2px 4px rgba(37, 39, 44, 0.35);
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+    }
+
+    .btn-metal:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.75),
+        0 0 24px rgba(229, 231, 235, 0.14);
+    }
+
+    .btn-metal:active {
+      transform: translateY(0);
+    }
+
+    .btn-metal-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .btn-metal-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--chrome-dark);
+      letter-spacing: 0.01em;
+    }
+
+    /* Barra inferior de datos */
+    .info-bar {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .info-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .info-item strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .info-sep {
+      display: none;
+      width: 1px;
+      height: 12px;
+      background: var(--border);
+    }
+
+    /* Desktop / Tablet horizontal: 2 columnas editoriales */
+    @media (min-width: 900px) {
+      .home-stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        grid-template-areas:
+          "brand art"
+          "cta art";
+        align-content: center;
+        align-items: center;
+        gap: 28px 56px;
+        padding: 28px 56px 36px;
+      }
+
+      .brand-block {
+        grid-area: brand;
+        align-items: flex-start;
+        text-align: left;
+        align-self: end;
+      }
+
+      .emblem-3k {
+        font-size: clamp(92px, 9.2vw, 146px);
+      }
+
+      .emblem-sub {
+        font-size: clamp(12px, 1vw, 14px);
+        letter-spacing: 0.44em;
+        text-indent: 0;
+        padding-left: 4px;
+      }
+
+      .cta-block {
+        grid-area: cta;
+        align-items: flex-start;
+        align-self: start;
+        max-width: 480px;
+        gap: 18px;
+      }
+
+      .art-block {
+        grid-area: art;
+        height: 100%;
+      }
+
+      .art-svg {
+        width: min(100%, 560px);
+        max-height: calc(100vh - 110px);
+        max-height: calc(100dvh - 110px);
+      }
+
+      .info-bar {
+        justify-content: flex-start;
+        padding: 12px 16px;
+        font-size: 12.5px;
+      }
+
+      .info-sep {
+        display: inline-block;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      .home-stage {
+        max-width: 1680px;
+        padding: 40px 80px;
+        gap: 32px 84px;
+      }
+
+      .art-svg {
+        width: min(100%, 660px);
+      }
+    }
+
+    /* Toast discreto */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--chrome-mid);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       PANEL DE ADMINISTRACIÓN (MODO OSCURO)
+    ========================================= */
+    .admin-view {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .admin-tab {
+      width: 100%;
+      min-height: 42px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .admin-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--chrome-mid);
+    }
+
+    .admin-tab.active {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+    }
+
+    .admin-view .booking-header-inner {
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+
+    .admin-view .booking-brand {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .admin-main {
+      max-width: 1320px;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      column-gap: 22px;
+      align-items: start;
+    }
+
+    .admin-content {
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .admin-main .booking-intro {
+      min-width: 0;
+    }
+
+    .admin-main .admin-tabs {
+      grid-column: 1;
+      grid-row: 1;
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .admin-sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 10px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .admin-sidebar-close {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .admin-sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-account-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--chrome-light);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .admin-account-btn:hover {
+      border-color: var(--chrome-light);
+      background: var(--chrome-dark);
+    }
+
+    .admin-logout-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      background: rgba(248, 113, 113, 0.08);
+      color: #f87171;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--transition);
+    }
+
+    .admin-logout-btn:hover {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: #f87171;
+    }
+
+    .admin-logout-btn svg {
+      flex-shrink: 0;
+    }
+
+    .admin-main .admin-tab {
+      justify-content: flex-start;
+      text-align: left;
+      border-radius: 11px;
+      padding: 11px 13px;
+      min-height: 42px;
+    }
+
+    .admin-main .admin-tab.active {
+      background: linear-gradient(135deg, rgba(229, 231, 235, 0.18), rgba(82, 86, 96, 0.12));
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+      box-shadow: inset 3px 0 0 var(--chrome-light);
+    }
+
+    .admin-panels {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .admin-sidebar-backdrop {
+      display: none;
+    }
+
+    .admin-menu-btn {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .admin-menu-btn:hover {
+      border-color: var(--chrome-mid);
+      background: var(--bg-elevated);
+    }
+
+    .btn-mini.row-menu-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--chrome-light);
+      flex-shrink: 0;
+    }
+
+    .btn-mini.row-menu-btn svg {
+      pointer-events: none;
+    }
+
+    .appt-actions-card {
+      max-width: 380px;
+      gap: 14px;
+    }
+
+    .appt-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .appt-action-btn {
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .appt-action-btn.accept {
+      border-color: rgba(74, 222, 128, 0.28);
+    }
+
+    .appt-action-btn.accept:hover {
+      background: rgba(74, 222, 128, 0.12);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+
+    .appt-action-btn.pending {
+      border-color: rgba(212, 176, 106, 0.28);
+    }
+
+    .appt-action-btn.pending:hover {
+      background: rgba(212, 176, 106, 0.12);
+      border-color: #d4b06a;
+      color: #d4b06a;
+    }
+
+    .appt-action-btn.reject {
+      border-color: rgba(248, 113, 113, 0.28);
+    }
+
+    .appt-action-btn.reject:hover {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: #f87171;
+      color: #f87171;
+    }
+
+    .appt-action-btn.move:hover {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+    }
+
+    .appt-action-btn.current {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+    }
+
+    @media (max-width: 860px) {
+      .admin-view .booking-header {
+        padding: 12px 14px;
+      }
+
+      .admin-view .booking-brand {
+        font-size: 11.5px;
+        letter-spacing: 0.1em;
+      }
+
+      .admin-main {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 14px 14px 48px;
+      }
+
+      .admin-menu-btn {
+        display: inline-flex;
+      }
+
+      .admin-content {
+        order: 1;
+        width: 100%;
+        gap: 14px;
+      }
+
+      .admin-main .booking-intro {
+        order: 2;
+        width: 100%;
+      }
+
+      .admin-main .booking-intro h2 {
+        font-size: 24px;
+      }
+
+      .admin-panels {
+        order: 3;
+        width: 100%;
+      }
+
+      .admin-main .admin-tabs {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(300px, 86vw);
+        max-width: 300px;
+        z-index: 160;
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        padding: 16px 12px;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 220ms;
+        box-shadow: 18px 0 50px rgba(0, 0, 0, 0.55);
+      }
+
+      .admin-main.sidebar-open .admin-tabs {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .admin-sidebar-close {
+        display: inline-flex;
+      }
+
+      .admin-main.sidebar-open .admin-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        border: 0;
+        background: rgba(7, 7, 8, 0.72);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        cursor: pointer;
+      }
+
+      #apptActionsModal {
+        align-items: flex-end;
+        padding: 10px;
+      }
+
+      #apptActionsModal .appt-actions-card {
+        max-width: 100%;
+        border-radius: 18px;
+      }
+    }
+
+    .admin-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: clamp(16px, 3vw, 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .admin-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .admin-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .admin-item-info {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .admin-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .admin-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border);
+    }
+
+    .status-badge.pending {
+      background: #1b160e;
+      border-color: #4a3717;
+      color: #d4b06a;
+    }
+
+    .status-badge.confirmed {
+      background: #0d1f14;
+      border-color: #1f5133;
+      color: #4ade80;
+    }
+
+    .status-badge.cancelled {
+      background: #1f1010;
+      border-color: #4a1c1c;
+      color: #f87171;
+    }
+
+    .btn-mini {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-mini:hover {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+    }
+
+    .btn-mini.accept:hover {
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+
+    .btn-mini.cancel:hover {
+      border-color: #f87171;
+      color: #f87171;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .toggle-chip.active {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+    }
+
+    /* Modal visual selector de hora */
+    .time-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(7, 7, 8, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .time-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
+    }
+
+    /* Modal para mover una cita */
+    .move-modal-card {
+      max-width: 560px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+    }
+
+    .move-appt-info {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .move-appt-info strong {
+      font-size: 14px;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .move-appt-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .move-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .move-section .time-quick-label {
+      margin-bottom: 0;
+    }
+
+    .move-date-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .move-date-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition);
+    }
+
+    .move-date-btn:hover {
+      border-color: var(--chrome-mid);
+      background: var(--chrome-dark);
+    }
+
+    .move-date-btn.selected {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+      box-shadow: inset 0 0 0 1px var(--chrome-light);
+    }
+
+    .move-date-main {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .move-date-spots {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .move-date-btn.selected .move-date-spots {
+      color: var(--chrome-light);
+    }
+
+    .move-slots-grid {
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      max-height: 190px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .move-slots-grid .slot-btn {
+      padding: 9px 6px;
+    }
+
+    .move-empty {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    .move-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .time-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .time-modal-head h4 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--chrome-light);
+    }
+
+    .time-preview {
+      text-align: center;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--chrome-light);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-stepper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .time-stepper {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-stepper-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .time-stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .time-stepper-val {
+      min-width: 34px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .time-quick-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: -8px;
+    }
+
+    .time-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .time-quick-btn {
+      padding: 9px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: all var(--transition);
+    }
+
+    .time-quick-btn:hover {
+      border-color: var(--chrome-mid);
+      background: var(--chrome-dark);
+    }
+
+    .time-quick-btn.active {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+      box-shadow: inset 0 0 0 1px var(--chrome-light);
+    }
+
+    .time-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Carrusel horizontal de días para citas */
+    .dates-carousel-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .dates-nav-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .dates-nav-btn:hover {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+    }
+
+    .dates-grid {
+      flex: 1;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 10px;
+      padding: 4px 2px 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--chrome-dark) var(--bg-base);
+    }
+
+    .dates-grid::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .dates-grid::-webkit-scrollbar-track {
+      background: var(--bg-base);
+      border-radius: 999px;
+    }
+
+    .dates-grid::-webkit-scrollbar-thumb {
+      background: var(--chrome-dark);
+      border-radius: 999px;
+    }
+
+    .dates-grid::-webkit-scrollbar-thumb:hover {
+      background: var(--chrome-mid);
+    }
+
+    .date-tile {
+      flex: 0 0 88px;
+      scroll-snap-align: start;
+      aspect-ratio: 1 / 1.1;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .date-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--chrome-mid);
+      background: var(--chrome-dark);
+    }
+
+    .date-tile:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .date-tile.selected {
+      background: var(--chrome-dark);
+      border-color: var(--chrome-light);
+      color: var(--chrome-light);
+      box-shadow: inset 0 0 0 1px var(--chrome-light);
+    }
+
+    .date-dow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .date-tile.selected .date-dow {
+      color: var(--chrome-light);
+    }
+
+    .date-num {
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .date-spots {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--chrome-light);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .date-tile.selected .date-spots {
+      background: var(--bg-base);
+      border-color: var(--chrome-mid);
+      color: var(--chrome-light);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       PANEL DE ADMINISTRACIÓN (VISTA ÚNICA)
+  ========================================== -->
+  <section id="adminView" class="admin-view" aria-label="Panel de administración">
+    <header class="booking-header">
+      <div class="booking-header-inner">
+        <span class="booking-brand">Panel Admin • 3K Barbershop</span>
+        <button type="button" class="admin-menu-btn" id="openAdminSidebarBtn" aria-controls="adminSidebar" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <span>Menú</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="booking-main admin-main" id="adminMain">
+      <button type="button" class="admin-sidebar-backdrop" id="adminSidebarBackdrop" aria-label="Cerrar menú del panel" tabindex="-1"></button>
+
+      <div class="admin-tabs" id="adminSidebar" role="tablist" aria-label="Secciones del panel">
+        <div class="admin-sidebar-head">
+          <span>Panel Admin</span>
+          <button type="button" class="admin-sidebar-close" id="closeAdminSidebarBtn" aria-label="Cerrar menú del panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="admin-tab active" role="tab" aria-selected="true" data-admin-tab="tabCitas">Citas</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="tabHorarios">Días y Cupos</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="tabServicios">Servicios y Precios</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="tabDescansos">Descansos</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="tabNegocio">Negocio</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="tabWhatsapp">WhatsApp</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="tabPagoMovil">Pago Móvil</button>
+        <div class="admin-sidebar-footer">
+          <button type="button" class="admin-account-btn" id="openAuthModalBtn">Iniciar sesión</button>
+          <button type="button" class="admin-logout-btn hidden" id="logoutBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-content">
+      <div class="booking-intro">
+        <h2>Administración</h2>
+        <p>Gestiona citas, días laborables, cupos, descansos, WhatsApp y datos de pago móvil.</p>
+      </div>
+
+      <div class="admin-panels">
+      <!-- TAB 1: CITAS -->
+      <div id="tabCitas" class="admin-card">
+        <h3>Gestión de citas</h3>
+        <p>Consulta las citas de cualquier día y toca los tres puntos de una cita para <strong>Aceptar</strong>, dejar <strong>Pendiente</strong>, <strong>Mover</strong> o <strong>Rechazar</strong>.</p>
+        <div class="dates-carousel-wrap">
+          <button type="button" class="dates-nav-btn" id="apptPrevDayBtn" aria-label="Días anteriores">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="dates-grid" id="apptDatesGrid" role="listbox" aria-label="Días de citas"></div>
+          <button type="button" class="dates-nav-btn" id="apptNextDayBtn" aria-label="Días siguientes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+          <p id="apptDayLabel" style="font-size: 13px; margin: 0;"></p>
+          <button type="button" class="btn-mini" id="apptAllBtn">Ver todas las fechas</button>
+        </div>
+        <div id="adminAppointmentsList" class="admin-list"></div>
+      </div>
+
+      <!-- TAB 2: DÍAS Y CUPOS -->
+      <div id="tabHorarios" class="admin-card hidden">
+        <h3>Días laborables</h3>
+        <p>Activa o desactiva los días en los que estará abierta la barbería.</p>
+        <div id="adminDaysGrid" class="chip-grid"></div>
+
+        <h3 style="margin-top: 10px;">Horas de trabajo y cupos</h3>
+        <p>Agrega nuevas horas, modifica o elimina las existentes, y activa o desactiva los cupos disponibles.</p>
+
+        <div class="form-grid" style="align-items: end;">
+          <div class="field">
+            <label for="openNewSlotModalBtn">Nueva hora / cupo</label>
+            <button type="button" class="btn-outline-dark" id="openNewSlotModalBtn" style="width: 100%; height: 46px; display: inline-flex; align-items: center; justify-content: space-between; padding: 0 14px;">
+              <span id="newSlotPreviewText">Seleccionar hora...</span>
+              <span style="font-size: 12px; color: var(--text-muted);">Elegir</span>
+            </button>
+          </div>
+          <div class="field">
+            <button type="button" class="btn-light" id="addSlotBtn" style="width: 100%; justify-content: center; color: #ffffff; background: var(--chrome-dark);">Agregar hora</button>
+          </div>
+        </div>
+
+        <div id="adminSlotsList" class="admin-list" style="margin-top: 6px;"></div>
+
+        <div class="step-actions">
+          <button type="button" class="btn-light" id="saveScheduleBtn" style="color: #ffffff; background: var(--chrome-dark);">Guardar días y cupos</button>
+        </div>
+      </div>
+
+      <!-- TAB: SERVICIOS Y PRECIOS -->
+      <div id="tabServicios" class="admin-card hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <h3>Servicios y precios</h3>
+            <p>Modifica los precios existentes o agrega nuevos servicios en USD.</p>
+          </div>
+          <button type="button" class="btn-light" id="openNewServiceModalBtn" style="color: #ffffff; background: var(--chrome-dark);">Agregar servicio</button>
+        </div>
+
+        <div id="adminServicesList" class="admin-list" style="margin-top: 8px;"></div>
+      </div>
+
+      <!-- TAB 3: DESCANSOS -->
+      <div id="tabDescansos" class="admin-card hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <h3>Bloques de descanso</h3>
+            <p>Bloquea una o varias horas en una fecha para almuerzo o descanso personal.</p>
+          </div>
+          <button type="button" class="btn-light" id="openBreakModalBtn" style="color: #ffffff; background: var(--chrome-dark);">Agregar descanso</button>
+        </div>
+
+        <div id="adminBreaksList" class="admin-list" style="margin-top: 8px;"></div>
+      </div>
+
+      <!-- TAB 4: DATOS DE LA BARBERÍA -->
+      <div id="tabNegocio" class="admin-card hidden">
+        <h3>Datos de la barbería</h3>
+        <p>Estos datos se muestran en la página principal y en los modales de información.</p>
+        <form id="adminBusinessForm">
+          <div class="form-grid">
+            <div class="field form-full">
+              <label for="bizLocationInput">Ubicación</label>
+              <input type="text" id="bizLocationInput" placeholder="Ej: Centro de la ciudad" required />
+            </div>
+            <div class="field form-full">
+              <label for="bizHoursInput">Horario visible</label>
+              <input type="text" id="bizHoursInput" placeholder="Ej: Lun - Sáb: 9:00 - 21:00" required />
+            </div>
+            <div class="field">
+              <label for="bizVesRateInput">Tasa de cambio (Bs. por USD)</label>
+              <input type="number" id="bizVesRateInput" min="0" step="0.01" required />
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="submit" class="btn-light" style="color: #ffffff; background: var(--chrome-dark);">Guardar datos de la barbería</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 5: WHATSAPP -->
+      <div id="tabWhatsapp" class="admin-card hidden">
+        <h3>WhatsApp de reservas</h3>
+        <p>Configura el número que recibirá las citas y el mensaje que se abrirá al enviar una reserva.</p>
+        <form id="adminWhatsappForm">
+          <div class="form-grid">
+            <div class="field form-full">
+              <label for="waNumberInput">Número de destino (solo números, con código de país)</label>
+              <input type="text" id="waNumberInput" placeholder="Ej: 584121234567" required />
+            </div>
+            <div class="field form-full">
+              <label for="waMessageInput">Mensaje de WhatsApp</label>
+              <textarea id="waMessageInput" required></textarea>
+            </div>
+          </div>
+          <p style="font-size: 13px; line-height: 1.6; margin-top: 2px;">
+            Variables disponibles:
+            <code>{cliente}</code>, <code>{fecha}</code>, <code>{hora}</code>, <code>{servicio}</code>,
+            <code>{precio}</code>, <code>{precio_bs}</code>, <code>{pago}</code>.
+            Se reemplazan automáticamente con los datos de cada cita.
+          </p>
+          <div class="step-actions">
+            <button type="submit" class="btn-light" style="color: #ffffff; background: var(--chrome-dark);">Guardar WhatsApp</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 6: PAGO MÓVIL -->
+      <div id="tabPagoMovil" class="admin-card hidden">
+        <h3>Datos de Pago Móvil</h3>
+        <p>Guarda los datos de Pago Móvil que se mostrarán en la página principal.</p>
+        <form id="adminPmForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pmCedulaInput">Cédula</label>
+              <input type="text" id="pmCedulaInput" placeholder="Ej: 12345678" required />
+            </div>
+            <div class="field">
+              <label for="pmTelefonoInput">Teléfono</label>
+              <input type="text" id="pmTelefonoInput" placeholder="Ej: 04120000000" required />
+            </div>
+            <div class="field form-full">
+              <label for="pmBancoInput">Banco</label>
+              <input type="text" id="pmBancoInput" placeholder="Ej: Banco" required />
+            </div>
+            <div class="field form-full">
+              <label for="pmImageInput">Imagen de Pago Móvil (QR o captura)</label>
+              <input type="file" id="pmImageInput" accept="image/png,image/jpeg,image/webp" style="height: auto; padding: 10px 12px; width: 100%;" />
+              <p style="font-size: 13px; line-height: 1.5; margin-top: 2px;">Opcional. Máximo 2 MB. La imagen se guarda dentro de la base de datos.</p>
+              <div id="pmImagePreview" class="hidden" style="margin-top: 10px;">
+                <img id="pmImagePreviewImg" alt="Vista previa de Pago Móvil" style="max-width: 200px; max-height: 200px; border-radius: 12px; border: 1px solid var(--border); background: #fff; padding: 6px; object-fit: contain;" />
+                <div style="margin-top: 8px;">
+                  <button type="button" class="btn-mini cancel" id="removePmImageBtn">Quitar imagen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="submit" class="btn-light" style="color: #ffffff; background: var(--chrome-dark);">Guardar Pago Móvil</button>
+          </div>
+        </form>
+      </div>
+      </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Modal para mover una cita -->
+  <div id="moveApptModal" class="time-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="moveApptModalTitle">
+    <div class="time-modal-card move-modal-card">
+      <div class="time-modal-head">
+        <h4 id="moveApptModalTitle">Mover cita</h4>
+        <button type="button" class="btn-modal-close" id="closeMoveModalBtn" aria-label="Cerrar modal de mover cita" style="width: 34px; height: 34px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="moveApptInfo" class="move-appt-info"></div>
+
+      <div class="move-section">
+        <span class="time-quick-label">Día</span>
+        <div id="moveDaysGrid" class="chip-grid" role="group" aria-label="Días disponibles"></div>
+      </div>
+
+      <div class="move-section">
+        <span class="time-quick-label">Fechas disponibles</span>
+        <div id="moveDatesGrid" class="move-date-grid" role="group" aria-label="Fechas disponibles"></div>
+      </div>
+
+      <div class="move-section">
+        <span class="time-quick-label">Hora disponible</span>
+        <div id="moveSlotsGrid" class="slots-grid move-slots-grid" role="group" aria-label="Horas disponibles"></div>
+      </div>
+
+      <p id="moveApptHint" class="move-hint"></p>
+
+      <div class="time-modal-actions">
+        <button type="button" class="btn-outline-dark" id="cancelMoveModalBtn" style="height: 42px;">Cancelar</button>
+        <button type="button" class="btn-light" id="confirmMoveModalBtn" style="height: 42px; color: #ffffff; background: var(--chrome-dark);" disabled>Mover cita</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini modal de acciones de cita -->
+  <div id="apptActionsModal" class="time-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apptActionsTitle">
+    <div class="time-modal-card appt-actions-card">
+      <div class="time-modal-head">
+        <h4 id="apptActionsTitle">Opciones de la cita</h4>
+        <button type="button" class="btn-modal-close" id="closeApptActionsModalBtn" aria-label="Cerrar opciones de la cita" style="width: 34px; height: 34px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="apptActionsInfo" class="move-appt-info"></div>
+      <div class="appt-actions-grid" role="group" aria-label="Acciones disponibles">
+        <button type="button" class="appt-action-btn accept" data-appt-action="confirmed">Aceptar</button>
+        <button type="button" class="appt-action-btn pending" data-appt-action="pending">Pendiente</button>
+        <button type="button" class="appt-action-btn move" data-appt-action="move">Mover</button>
+        <button type="button" class="appt-action-btn reject" data-appt-action="cancelled">Rechazar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal visual selector de hora -->
+  <div id="timePickerModal" class="time-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="timeModalTitle">
+    <div class="time-modal-card">
+      <div class="time-modal-head">
+        <h4 id="timeModalTitle">Seleccionar hora</h4>
+        <button type="button" class="btn-modal-close" id="closeTimeModalBtn" aria-label="Cerrar selector de hora" style="width: 34px; height: 34px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="timeModalPreview" class="time-preview">09:00</div>
+
+      <div class="time-stepper-grid">
+        <div class="time-stepper">
+          <span class="time-stepper-label">Hora</span>
+          <div class="time-stepper-row">
+            <button type="button" class="btn-mini" id="hourMinusBtn">−</button>
+            <span id="modalHourVal" class="time-stepper-val">09</span>
+            <button type="button" class="btn-mini" id="hourPlusBtn">+</button>
+          </div>
+        </div>
+        <div class="time-stepper">
+          <span class="time-stepper-label">Minutos</span>
+          <div class="time-stepper-row">
+            <button type="button" class="btn-mini" id="minMinusBtn">−</button>
+            <span id="modalMinVal" class="time-stepper-val">00</span>
+            <button type="button" class="btn-mini" id="minPlusBtn">+</button>
+          </div>
+        </div>
+      </div>
+
+      <span class="time-quick-label">Selección rápida</span>
+      <div id="timeQuickGrid" class="time-quick-grid"></div>
+
+      <div class="time-modal-actions">
+        <button type="button" class="btn-outline-dark" id="cancelTimeModalBtn" style="height: 42px;">Cancelar</button>
+        <button type="button" class="btn-light" id="confirmTimeModalBtn" style="height: 42px; color: #ffffff; background: var(--chrome-dark);">Confirmar hora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal visual para agregar bloques de descanso (1 o varias horas) -->
+  <div id="breakPickerModal" class="time-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="breakModalTitle">
+    <div class="time-modal-card" style="max-width: 480px;">
+      <div class="time-modal-head">
+        <h4 id="breakModalTitle">Agregar bloque de descanso</h4>
+        <button type="button" class="btn-modal-close" id="closeBreakModalBtn" aria-label="Cerrar modal de descanso" style="width: 34px; height: 34px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="modalBreakDateInput">Fecha del descanso</label>
+        <input type="date" id="modalBreakDateInput" />
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+        <span class="time-quick-label" style="margin-bottom: 0;">Selecciona 1 o varias horas</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn-mini" id="breakSelectAllBtn">Todas</button>
+          <button type="button" class="btn-mini" id="breakClearAllBtn">Ninguna</button>
+        </div>
+      </div>
+
+      <div id="breakHoursGrid" class="time-quick-grid"></div>
+
+      <div class="field">
+        <label for="modalBreakReasonInput">Motivo (opcional)</label>
+        <input type="text" id="modalBreakReasonInput" placeholder="Ej: Almuerzo, Diligencia..." />
+      </div>
+
+      <div class="time-modal-actions">
+        <button type="button" class="btn-outline-dark" id="cancelBreakModalBtn" style="height: 42px;">Cancelar</button>
+        <button type="button" class="btn-light" id="confirmBreakModalBtn" style="height: 42px; color: #ffffff; background: var(--chrome-dark);">Guardar descanso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal visual para agregar o editar servicio y precio -->
+  <div id="serviceModal" class="time-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+    <div class="time-modal-card" style="max-width: 440px;">
+      <div class="time-modal-head">
+        <h4 id="serviceModalTitle">Nuevo servicio</h4>
+        <button type="button" class="btn-modal-close" id="closeServiceModalBtn" aria-label="Cerrar modal de servicio" style="width: 34px; height: 34px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="serviceNameInput">Nombre del servicio</label>
+        <input type="text" id="serviceNameInput" placeholder="Ej: Corte + cejas" />
+      </div>
+
+      <div class="field">
+        <label for="servicePriceInput">Precio ($ USD)</label>
+        <input type="number" id="servicePriceInput" min="0" step="0.5" placeholder="Ej: 7" />
+      </div>
+
+      <div class="field">
+        <label for="serviceDurationInput">Duración aproximada</label>
+        <input type="text" id="serviceDurationInput" placeholder="Ej: 30 min" />
+      </div>
+
+      <div class="time-modal-actions">
+        <button type="button" class="btn-outline-dark" id="cancelServiceModalBtn" style="height: 42px;">Cancelar</button>
+        <button type="button" class="btn-light" id="confirmServiceModalBtn" style="height: 42px; color: #ffffff; background: var(--chrome-dark);">Guardar servicio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Login y Registro -->
+  <div id="authModal" class="time-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="time-modal-card" style="max-width: 440px;">
+      <div class="time-modal-head">
+        <h4 id="authModalTitle">Acceso • 3K Barbershop</h4>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" id="authTabLogin" style="flex: 1; text-align: center;">Iniciar sesión</button>
+        <button type="button" class="admin-tab" id="authTabRegister" style="flex: 1; text-align: center;">Registrarse</button>
+      </div>
+
+      <!-- Formulario Iniciar Sesión -->
+      <form id="loginForm" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="field">
+          <label for="loginEmailInput">Correo electrónico</label>
+          <input type="email" id="loginEmailInput" placeholder="correo@ejemplo.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPasswordInput">Contraseña</label>
+          <input type="password" id="loginPasswordInput" placeholder="••••••••" required />
+        </div>
+        <div class="time-modal-actions">
+          <button type="submit" class="btn-light" style="height: 42px; width: 100%; justify-content: center; color: #ffffff; background: var(--chrome-dark);">Entrar</button>
+        </div>
+      </form>
+
+      <!-- Formulario Registro -->
+      <form id="registerForm" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="field">
+          <label for="regNameInput">Nombre completo</label>
+          <input type="text" id="regNameInput" placeholder="Ej: Carlos Pérez" required />
+        </div>
+        <div class="field">
+          <label for="regEmailInput">Correo electrónico</label>
+          <input type="email" id="regEmailInput" placeholder="correo@ejemplo.com" required />
+        </div>
+        <div class="field">
+          <label for="regCodeInput">Código</label>
+          <input type="text" id="regCodeInput" placeholder="Ej: 3K-2026" required />
+        </div>
+        <div class="field">
+          <label for="regPasswordInput">Contraseña</label>
+          <input type="password" id="regPasswordInput" placeholder="Mínimo 6 caracteres" minlength="6" required />
+        </div>
+        <div class="time-modal-actions">
+          <button type="submit" class="btn-light" style="height: 42px; width: 100%; justify-content: center; color: #ffffff; background: var(--chrome-dark);">Crear cuenta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de avisos -->
+  <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    /* =========================================
+       API Y ESTADO DEL PANEL
+    ========================================= */
+    const adminState = {
+      session: null,
+      data: null
+    };
+
+    const SB_CONFIG = window.BARBER_SUPABASE || {};
+    const supabaseReady = Boolean(
+      window.supabase &&
+      SB_CONFIG.url &&
+      SB_CONFIG.anonKey &&
+      !String(SB_CONFIG.url).includes('TU-PROYECTO') &&
+      !String(SB_CONFIG.anonKey).includes('TU_ANON_KEY')
+    );
+    const sbClient = supabaseReady ? window.supabase.createClient(SB_CONFIG.url, SB_CONFIG.anonKey) : null;
+
+    const ADMIN_SESSION_KEY = 'barber_admin_session_expires_at';
+    const ADMIN_SESSION_DURATION_MS = 3 * 24 * 60 * 60 * 1000;
+    let adminSessionExpiryTimer = null;
+    let adminSessionExpiring = false;
+
+    function readAdminSessionExpiry() {
+      try {
+        const value = Number(localStorage.getItem(ADMIN_SESSION_KEY));
+        return Number.isFinite(value) && value > 0 ? value : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeAdminSessionExpiry(expiresAt) {
+      try {
+        localStorage.setItem(ADMIN_SESSION_KEY, String(expiresAt));
+      } catch {
+        // Sin almacenamiento local, el servidor sigue limitando la sesión a 3 días.
+      }
+    }
+
+    function clearAdminSessionMeta() {
+      if (adminSessionExpiryTimer) {
+        clearTimeout(adminSessionExpiryTimer);
+        adminSessionExpiryTimer = null;
+      }
+      try {
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch {
+        // La sesión igualmente se limpia en memoria.
+      }
+    }
+
+    function scheduleAdminSessionExpiry(expiresAt) {
+      if (adminSessionExpiryTimer) {
+        clearTimeout(adminSessionExpiryTimer);
+        adminSessionExpiryTimer = null;
+      }
+      const delay = expiresAt - Date.now();
+      if (delay <= 0) {
+        expireAdminSession();
+        return;
+      }
+      adminSessionExpiryTimer = setTimeout(() => {
+        expireAdminSession();
+      }, delay);
+    }
+
+    async function expireAdminSession() {
+      if (adminSessionExpiring) return;
+      adminSessionExpiring = true;
+      clearAdminSessionMeta();
+      adminState.session = null;
+      adminState.data = null;
+      try {
+        setAdminSidebarOpen(false);
+        closeApptActionsModal();
+        closeMoveAppointmentModal();
+      } catch {
+        // Los modales aún no estaban inicializados.
+      }
+      updateAuthUI();
+      showLoggedOutState();
+      openAuthModal('login');
+      showToast('Tu sesión de administrador venció después de 3 días. Inicia sesión nuevamente.');
+      try {
+        if (sbClient) await sbClient.auth.signOut();
+      } catch {
+        try {
+          if (sbClient) await sbClient.auth.signOut({ scope: 'local' });
+        } catch {
+          // El servidor ya bloquea las operaciones mediante RLS.
+        }
+      } finally {
+        adminSessionExpiring = false;
+      }
+    }
+
+    async function syncAdminSessionExpiry() {
+      if (!sbClient || !adminState.session) return 0;
+      let remainingMs = null;
+      try {
+        const { data, error } = await sbClient.rpc('get_admin_session_ttl');
+        if (!error) {
+          remainingMs = data === null || data === undefined
+            ? 0
+            : Math.max(0, Number(data)) * 1000;
+          if (!Number.isFinite(remainingMs)) remainingMs = 0;
+        }
+      } catch {
+        // Se usa el vencimiento local como respaldo.
+      }
+      if (!adminState.session) return 0;
+      if (remainingMs === null) {
+        const stored = readAdminSessionExpiry();
+        remainingMs = stored !== null
+          ? Math.max(0, stored - Date.now())
+          : ADMIN_SESSION_DURATION_MS;
+      }
+      const expiresAt = Date.now() + remainingMs;
+      writeAdminSessionExpiry(expiresAt);
+      scheduleAdminSessionExpiry(expiresAt);
+      return expiresAt;
+    }
+
+    async function beginAdminSession() {
+      writeAdminSessionExpiry(Date.now() + ADMIN_SESSION_DURATION_MS);
+      const expiresAt = await syncAdminSessionExpiry();
+      if (!adminState.session) return false;
+      if (expiresAt <= Date.now()) {
+        await expireAdminSession();
+        return false;
+      }
+      return true;
+    }
+
+    function throwIfError(error, fallback) {
+      if (!error) return;
+      if (error.code === '23505') {
+        throw new Error(fallback || 'Ese registro ya existe.');
+      }
+      throw new Error(error.message || fallback || 'No se pudo completar la operación.');
+    }
+
+    function mapSettingsRow(row) {
+      return {
+        location: row.location || '',
+        hours: row.hours || '',
+        whatsappNumber: row.whatsapp || '',
+        whatsappMessage: row.whatsapp_message || '',
+        vesRate: Number(row.ves_rate || 0),
+        pagoMovil: {
+          cedula: row.pm_cedula || '',
+          telefono: row.pm_telefono || '',
+          banco: row.pm_banco || '',
+          image: row.pm_image || ''
+        }
+      };
+    }
+
+    function authErrorMessage(error) {
+      const message = String(error?.message || '');
+      if (/invalid login credentials/i.test(message)) return 'Correo o contraseña incorrectos.';
+      if (/already (registered|been registered)|already exists/i.test(message)) return 'Ya existe una cuenta con ese correo.';
+      if (/email not confirmed/i.test(message)) return 'Debes confirmar tu correo antes de iniciar sesión.';
+      if (/database error saving new user|database error/i.test(message)) return 'Código de registro inválido, vencido o ya utilizado.';
+      return message || 'No se pudo completar la autenticación.';
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      }[char]));
+    }
+
+    function formatDateEs(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function localIsoDate(date) {
+      return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+    }
+
+    function caracasTodayIso() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Caracas',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const values = {};
+      parts.forEach((part) => {
+        if (part.type !== 'literal') values[part.type] = part.value;
+      });
+      return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    function buildAdminUpcomingDates(daysCount) {
+      const list = [];
+      const base = new Date();
+      base.setHours(12, 0, 0, 0);
+      for (let i = 0; i < daysCount; i++) {
+        const date = new Date(base);
+        date.setDate(base.getDate() + i);
+        list.push({
+          iso: localIsoDate(date),
+          dow: DOW_ES[date.getDay()],
+          dayNum: String(date.getDate())
+        });
+      }
+      return list;
+    }
+
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    /* =========================================
+       REFERENCIAS DOM
+    ========================================= */
+    const openAuthModalBtn = document.getElementById('openAuthModalBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const authModal = document.getElementById('authModal');
+    const authTabLogin = document.getElementById('authTabLogin');
+    const authTabRegister = document.getElementById('authTabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    const adminTabs = document.querySelectorAll('[data-admin-tab]');
+    const adminMain = document.getElementById('adminMain');
+    const openAdminSidebarBtn = document.getElementById('openAdminSidebarBtn');
+    const closeAdminSidebarBtn = document.getElementById('closeAdminSidebarBtn');
+    const adminSidebarBackdrop = document.getElementById('adminSidebarBackdrop');
+    const apptActionsModal = document.getElementById('apptActionsModal');
+    const closeApptActionsModalBtn = document.getElementById('closeApptActionsModalBtn');
+    const apptActionsInfo = document.getElementById('apptActionsInfo');
+    const apptActionBtns = document.querySelectorAll('[data-appt-action]');
+    const adminAppointmentsList = document.getElementById('adminAppointmentsList');
+    const apptPrevDayBtn = document.getElementById('apptPrevDayBtn');
+    const apptNextDayBtn = document.getElementById('apptNextDayBtn');
+    const apptAllBtn = document.getElementById('apptAllBtn');
+    const apptDatesGrid = document.getElementById('apptDatesGrid');
+    const apptDayLabel = document.getElementById('apptDayLabel');
+    const moveApptModal = document.getElementById('moveApptModal');
+    const closeMoveModalBtn = document.getElementById('closeMoveModalBtn');
+    const cancelMoveModalBtn = document.getElementById('cancelMoveModalBtn');
+    const confirmMoveModalBtn = document.getElementById('confirmMoveModalBtn');
+    const moveApptInfo = document.getElementById('moveApptInfo');
+    const moveDaysGrid = document.getElementById('moveDaysGrid');
+    const moveDatesGrid = document.getElementById('moveDatesGrid');
+    const moveSlotsGrid = document.getElementById('moveSlotsGrid');
+    const moveApptHint = document.getElementById('moveApptHint');
+    const adminDaysGrid = document.getElementById('adminDaysGrid');
+    const adminSlotsList = document.getElementById('adminSlotsList');
+    const openNewSlotModalBtn = document.getElementById('openNewSlotModalBtn');
+    const newSlotPreviewText = document.getElementById('newSlotPreviewText');
+    const addSlotBtn = document.getElementById('addSlotBtn');
+    const saveScheduleBtn = document.getElementById('saveScheduleBtn');
+
+    const timePickerModal = document.getElementById('timePickerModal');
+    const timeModalTitle = document.getElementById('timeModalTitle');
+    const timeModalPreview = document.getElementById('timeModalPreview');
+    const modalHourVal = document.getElementById('modalHourVal');
+    const modalMinVal = document.getElementById('modalMinVal');
+    const hourMinusBtn = document.getElementById('hourMinusBtn');
+    const hourPlusBtn = document.getElementById('hourPlusBtn');
+    const minMinusBtn = document.getElementById('minMinusBtn');
+    const minPlusBtn = document.getElementById('minPlusBtn');
+    const timeQuickGrid = document.getElementById('timeQuickGrid');
+    const closeTimeModalBtn = document.getElementById('closeTimeModalBtn');
+    const cancelTimeModalBtn = document.getElementById('cancelTimeModalBtn');
+    const confirmTimeModalBtn = document.getElementById('confirmTimeModalBtn');
+
+    const openBreakModalBtn = document.getElementById('openBreakModalBtn');
+    const breakPickerModal = document.getElementById('breakPickerModal');
+    const closeBreakModalBtn = document.getElementById('closeBreakModalBtn');
+    const cancelBreakModalBtn = document.getElementById('cancelBreakModalBtn');
+    const confirmBreakModalBtn = document.getElementById('confirmBreakModalBtn');
+    const modalBreakDateInput = document.getElementById('modalBreakDateInput');
+    const modalBreakReasonInput = document.getElementById('modalBreakReasonInput');
+    const breakHoursGrid = document.getElementById('breakHoursGrid');
+    const breakSelectAllBtn = document.getElementById('breakSelectAllBtn');
+    const breakClearAllBtn = document.getElementById('breakClearAllBtn');
+    const adminBreaksList = document.getElementById('adminBreaksList');
+
+    const adminServicesList = document.getElementById('adminServicesList');
+    const openNewServiceModalBtn = document.getElementById('openNewServiceModalBtn');
+    const serviceModal = document.getElementById('serviceModal');
+    const serviceModalTitle = document.getElementById('serviceModalTitle');
+    const closeServiceModalBtn = document.getElementById('closeServiceModalBtn');
+    const cancelServiceModalBtn = document.getElementById('cancelServiceModalBtn');
+    const confirmServiceModalBtn = document.getElementById('confirmServiceModalBtn');
+    const serviceNameInput = document.getElementById('serviceNameInput');
+    const servicePriceInput = document.getElementById('servicePriceInput');
+    const serviceDurationInput = document.getElementById('serviceDurationInput');
+
+    const adminBusinessForm = document.getElementById('adminBusinessForm');
+    const bizLocationInput = document.getElementById('bizLocationInput');
+    const bizHoursInput = document.getElementById('bizHoursInput');
+    const bizVesRateInput = document.getElementById('bizVesRateInput');
+
+    const adminWhatsappForm = document.getElementById('adminWhatsappForm');
+    const waNumberInput = document.getElementById('waNumberInput');
+    const waMessageInput = document.getElementById('waMessageInput');
+
+    const adminPmForm = document.getElementById('adminPmForm');
+    const pmCedulaInput = document.getElementById('pmCedulaInput');
+    const pmTelefonoInput = document.getElementById('pmTelefonoInput');
+    const pmBancoInput = document.getElementById('pmBancoInput');
+    const pmImageInput = document.getElementById('pmImageInput');
+    const pmImagePreview = document.getElementById('pmImagePreview');
+    const pmImagePreviewImg = document.getElementById('pmImagePreviewImg');
+    const removePmImageBtn = document.getElementById('removePmImageBtn');
+
+    const DOW_ES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+    let editingServiceId = null;
+    let appointmentsFilterDate = localIsoDate(new Date());
+    const ADMIN_UPCOMING_DATES = buildAdminUpcomingDates(14);
+    let selectedBreakHours = new Set();
+    let selectedNewSlot = '';
+    let modalHour = 9;
+    let modalMin = 0;
+    let timeModalCallback = null;
+    const APPT_STATUS_LABELS = {
+      pending: 'Pendiente',
+      confirmed: 'Aceptada',
+      cancelled: 'Rechazada'
+    };
+    let actionAppointment = null;
+    let movingAppointment = null;
+    let lastPastCleanupDate = '';
+    let moveSelectedDay = null;
+    let moveSelectedDate = '';
+    let moveSelectedTime = '';
+    let moveAvailableDates = [];
+    let pmImageDraft = null;
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function getSettings() {
+      return adminState.data?.settings || null;
+    }
+
+    function getAllSlots() {
+      return (adminState.data?.slots || []).map((s) => s.time).sort();
+    }
+
+    function isAdminLoggedIn() {
+      return Boolean(adminState.session);
+    }
+
+    function handleApiError(err) {
+      showToast((err && err.message) || 'Ocurrió un error.');
+    }
+
+    function clearAdminLists(message) {
+      const html = `<div class="admin-item"><span class="admin-item-meta">${escapeHtml(message)}</span></div>`;
+      if (adminAppointmentsList) adminAppointmentsList.innerHTML = html;
+      if (adminSlotsList) adminSlotsList.innerHTML = html;
+      if (adminServicesList) adminServicesList.innerHTML = html;
+      if (adminBreaksList) adminBreaksList.innerHTML = html;
+      if (adminDaysGrid) adminDaysGrid.innerHTML = '';
+    }
+
+    function showLoggedOutState() {
+      clearAdminLists('Inicia sesión para ver la información del panel.');
+      if (adminPmForm) adminPmForm.reset();
+      if (adminBusinessForm) adminBusinessForm.reset();
+      if (adminWhatsappForm) adminWhatsappForm.reset();
+    }
+
+    /* =========================================
+       SELECTOR VISUAL DE HORA
+    ========================================= */
+    function updateTimeModalDisplay() {
+      const formatted = `${pad2(modalHour)}:${pad2(modalMin)}`;
+      modalHourVal.textContent = pad2(modalHour);
+      modalMinVal.textContent = pad2(modalMin);
+      timeModalPreview.textContent = formatted;
+      timeQuickGrid.querySelectorAll('.time-quick-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.time === formatted);
+      });
+    }
+
+    function buildTimeQuickGrid() {
+      timeQuickGrid.innerHTML = '';
+      for (let h = 7; h <= 23; h++) {
+        ['00', '30'].forEach((m) => {
+          const t = `${pad2(h)}:${m}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'time-quick-btn';
+          btn.dataset.time = t;
+          btn.textContent = t;
+          btn.addEventListener('click', () => {
+            modalHour = h;
+            modalMin = Number(m);
+            updateTimeModalDisplay();
+          });
+          timeQuickGrid.appendChild(btn);
+        });
+      }
+    }
+
+    function openTimePickerModal(title, initialTime, onConfirm) {
+      timeModalTitle.textContent = title || 'Seleccionar hora';
+      if (initialTime && initialTime.includes(':')) {
+        const [h, m] = initialTime.split(':').map(Number);
+        modalHour = Number.isNaN(h) ? 9 : h;
+        modalMin = Number.isNaN(m) ? 0 : m;
+      } else {
+        modalHour = 9;
+        modalMin = 0;
+      }
+      timeModalCallback = onConfirm;
+      buildTimeQuickGrid();
+      updateTimeModalDisplay();
+      timePickerModal.classList.remove('hidden');
+    }
+
+    function closeTimePickerModal() {
+      timePickerModal.classList.add('hidden');
+      timeModalCallback = null;
+    }
+
+    hourMinusBtn.addEventListener('click', () => {
+      modalHour = (modalHour + 23) % 24;
+      updateTimeModalDisplay();
+    });
+    hourPlusBtn.addEventListener('click', () => {
+      modalHour = (modalHour + 1) % 24;
+      updateTimeModalDisplay();
+    });
+    minMinusBtn.addEventListener('click', () => {
+      modalMin = (modalMin + 55) % 60;
+      updateTimeModalDisplay();
+    });
+    minPlusBtn.addEventListener('click', () => {
+      modalMin = (modalMin + 5) % 60;
+      updateTimeModalDisplay();
+    });
+    closeTimeModalBtn.addEventListener('click', closeTimePickerModal);
+    cancelTimeModalBtn.addEventListener('click', closeTimePickerModal);
+    timePickerModal.addEventListener('click', (e) => {
+      if (e.target === timePickerModal) closeTimePickerModal();
+    });
+    confirmTimeModalBtn.addEventListener('click', () => {
+      const chosen = `${pad2(modalHour)}:${pad2(modalMin)}`;
+      if (typeof timeModalCallback === 'function') timeModalCallback(chosen);
+      closeTimePickerModal();
+    });
+
+    if (openNewSlotModalBtn) {
+      openNewSlotModalBtn.addEventListener('click', () => {
+        openTimePickerModal('Elegir nueva hora / cupo', selectedNewSlot || '09:00', (chosen) => {
+          selectedNewSlot = chosen;
+          newSlotPreviewText.textContent = chosen;
+        });
+      });
+    }
+
+    /* =========================================
+       CITAS
+    ========================================= */
+    function timeToMinutes(time) {
+      const [hours, minutes] = String(time || '').split(':').map(Number);
+      if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return -1;
+      return hours * 60 + minutes;
+    }
+
+    function getMoveActiveSlots() {
+      return (adminState.data?.slots || [])
+        .filter((slot) => slot.active)
+        .map((slot) => slot.time)
+        .sort();
+    }
+
+    function getMoveOtherOccupied(dateIso, ignoreId) {
+      const occupied = new Set();
+      (adminState.data?.appointments || []).forEach((entry) => {
+        if (entry.id === ignoreId || entry.date !== dateIso) return;
+        if (entry.status !== 'pending' && entry.status !== 'confirmed') return;
+        occupied.add(entry.time);
+      });
+      return occupied;
+    }
+
+    function getMoveBreakTimes(dateIso) {
+      const times = new Set();
+      (adminState.data?.breaks || []).forEach((brk) => {
+        if (brk.date === dateIso) times.add(brk.time);
+      });
+      return times;
+    }
+
+    function isMoveSlotAvailable(dateIso, time, ignoreId) {
+      if (!getMoveActiveSlots().includes(time)) return false;
+      if (getMoveBreakTimes(dateIso).has(time)) return false;
+      if (getMoveOtherOccupied(dateIso, ignoreId).has(time)) return false;
+      if (dateIso === localIsoDate(new Date())) {
+        const now = new Date();
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        if (timeToMinutes(time) <= nowMinutes) return false;
+      }
+      return true;
+    }
+
+    function getAvailableMoveDatesForDay(dayIndex, ignoreId) {
+      const result = [];
+      const cursor = new Date();
+      cursor.setHours(12, 0, 0, 0);
+      for (let i = 0; i < 180 && result.length < 12; i++) {
+        const date = new Date(cursor);
+        date.setDate(cursor.getDate() + i);
+        if (date.getDay() !== dayIndex) continue;
+        const iso = localIsoDate(date);
+        const freeCount = getMoveActiveSlots()
+          .filter((time) => isMoveSlotAvailable(iso, time, ignoreId)).length;
+        if (freeCount > 0) result.push({ iso, date, freeCount });
+      }
+      return result;
+    }
+
+    function updateMoveConfirmState() {
+      const hasSelection = Boolean(movingAppointment && moveSelectedDate && moveSelectedTime);
+      const isSame = hasSelection &&
+        moveSelectedDate === movingAppointment.date &&
+        moveSelectedTime === movingAppointment.time;
+      if (confirmMoveModalBtn) confirmMoveModalBtn.disabled = !hasSelection || isSame;
+      if (!moveApptHint) return;
+      if (!movingAppointment) {
+        moveApptHint.textContent = '';
+      } else if (!moveSelectedDate) {
+        moveApptHint.textContent = 'Selecciona una fecha disponible.';
+      } else if (!moveSelectedTime) {
+        moveApptHint.textContent = 'Selecciona una hora disponible.';
+      } else if (isSame) {
+        moveApptHint.textContent = 'Elige una fecha u hora diferente a la actual.';
+      } else {
+        moveApptHint.textContent = `Nueva fecha: ${formatDateEs(moveSelectedDate)} • ${moveSelectedTime}`;
+      }
+    }
+
+    function renderMoveDays() {
+      if (!moveDaysGrid) return;
+      moveDaysGrid.innerHTML = '';
+      const workingDays = new Set((adminState.data?.workingDays || []).map(Number));
+      const orderedDays = [1, 2, 3, 4, 5, 6, 0].filter((day) => workingDays.has(day));
+      if (orderedDays.length === 0) {
+        moveDaysGrid.innerHTML = '<span class="move-empty">No hay días laborables configurados.</span>';
+        return;
+      }
+      orderedDays.forEach((day) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toggle-chip' + (day === moveSelectedDay ? ' active' : '');
+        btn.textContent = DOW_ES[day];
+        btn.addEventListener('click', () => selectMoveDay(day));
+        moveDaysGrid.appendChild(btn);
+      });
+    }
+
+    function renderMoveDates() {
+      if (!moveDatesGrid) return;
+      moveDatesGrid.innerHTML = '';
+      if (!moveAvailableDates.length) {
+        moveDatesGrid.innerHTML = '<span class="move-empty">No hay fechas disponibles para este día.</span>';
+        return;
+      }
+      moveAvailableDates.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'move-date-btn' + (item.iso === moveSelectedDate ? ' selected' : '');
+        const spotsText = `${item.freeCount} cupo${item.freeCount === 1 ? '' : 's'}`;
+        btn.innerHTML = `
+          <span class="move-date-main">${DOW_ES[item.date.getDay()]} ${pad2(item.date.getDate())}/${pad2(item.date.getMonth() + 1)}</span>
+          <span class="move-date-spots">${spotsText}</span>
+        `;
+        btn.addEventListener('click', () => selectMoveDate(item.iso));
+        moveDatesGrid.appendChild(btn);
+      });
+    }
+
+    function renderMoveSlots() {
+      if (!moveSlotsGrid) return;
+      moveSlotsGrid.innerHTML = '';
+      if (!movingAppointment || !moveSelectedDate) {
+        moveSlotsGrid.innerHTML = '<span class="move-empty">Primero elige una fecha disponible.</span>';
+        return;
+      }
+      const slots = getMoveActiveSlots()
+        .filter((time) => isMoveSlotAvailable(moveSelectedDate, time, movingAppointment.id));
+      if (slots.length === 0) {
+        moveSlotsGrid.innerHTML = '<span class="move-empty">No hay horas disponibles para esta fecha.</span>';
+        return;
+      }
+      slots.forEach((time) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn' + (time === moveSelectedTime ? ' selected' : '');
+        const isCurrentSlot = moveSelectedDate === movingAppointment.date && time === movingAppointment.time;
+        btn.innerHTML = `
+          <span class="slot-time">${escapeHtml(time)}</span>
+          <span class="slot-state">${isCurrentSlot ? 'Hora actual' : 'Disponible'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          moveSelectedTime = time;
+          renderMoveSlots();
+          updateMoveConfirmState();
+        });
+        moveSlotsGrid.appendChild(btn);
+      });
+    }
+
+    function selectMoveDate(dateIso) {
+      if (!movingAppointment) return;
+      moveSelectedDate = dateIso;
+      moveSelectedTime = '';
+      const availableSlots = getMoveActiveSlots()
+        .filter((time) => isMoveSlotAvailable(dateIso, time, movingAppointment.id));
+      if (movingAppointment.time && availableSlots.includes(movingAppointment.time)) {
+        moveSelectedTime = movingAppointment.time;
+      }
+      renderMoveDates();
+      renderMoveSlots();
+      updateMoveConfirmState();
+    }
+
+    function selectMoveDay(dayIndex) {
+      if (!movingAppointment) return;
+      moveSelectedDay = dayIndex;
+      moveSelectedDate = '';
+      moveSelectedTime = '';
+      moveAvailableDates = getAvailableMoveDatesForDay(dayIndex, movingAppointment.id);
+      renderMoveDays();
+      renderMoveDates();
+      renderMoveSlots();
+      updateMoveConfirmState();
+    }
+
+    function openMoveAppointmentModal(entry) {
+      if (!entry || !adminState.data || !moveApptModal) return;
+      movingAppointment = entry;
+      moveSelectedDate = '';
+      moveSelectedTime = '';
+      const workingDays = new Set((adminState.data.workingDays || []).map(Number));
+      const entryDay = new Date(`${entry.date}T12:00:00`).getDay();
+      const orderedDays = [1, 2, 3, 4, 5, 6, 0].filter((day) => workingDays.has(day));
+      moveSelectedDay = orderedDays.includes(entryDay) ? entryDay : (orderedDays[0] ?? null);
+      moveAvailableDates = moveSelectedDay !== null
+        ? getAvailableMoveDatesForDay(moveSelectedDay, entry.id)
+        : [];
+      if (moveApptInfo) {
+        const serviceText = entry.serviceName ? ` • ${escapeHtml(entry.serviceName)}` : '';
+        moveApptInfo.innerHTML = `
+          <strong>${escapeHtml(entry.clientName || 'Cliente')}${serviceText}</strong>
+          <span>Fecha actual: ${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(entry.time)}</span>
+        `;
+      }
+      renderMoveDays();
+      renderMoveDates();
+      renderMoveSlots();
+      updateMoveConfirmState();
+      moveApptModal.classList.remove('hidden');
+    }
+
+    function closeMoveAppointmentModal() {
+      if (moveApptModal) moveApptModal.classList.add('hidden');
+      movingAppointment = null;
+      moveAvailableDates = [];
+    }
+
+    if (moveApptModal) {
+      closeMoveModalBtn.addEventListener('click', closeMoveAppointmentModal);
+      cancelMoveModalBtn.addEventListener('click', closeMoveAppointmentModal);
+      moveApptModal.addEventListener('click', (e) => {
+        if (e.target === moveApptModal) closeMoveAppointmentModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !moveApptModal.classList.contains('hidden')) {
+          closeMoveAppointmentModal();
+        }
+      });
+      confirmMoveModalBtn.addEventListener('click', async () => {
+        if (!movingAppointment || !moveSelectedDate || !moveSelectedTime) return;
+        const appointment = movingAppointment;
+        const newDate = moveSelectedDate;
+        const newTime = moveSelectedTime;
+        if (newDate === appointment.date && newTime === appointment.time) {
+          showToast('Elige una fecha u hora diferente a la actual.');
+          return;
+        }
+        confirmMoveModalBtn.disabled = true;
+        try {
+          const { error } = await sbClient
+            .from('appointments')
+            .update({ date: newDate, time: newTime })
+            .eq('id', appointment.id);
+          if (error?.code === '23505') {
+            throw new Error('Ya hay otra cita activa en ese horario.');
+          }
+          throwIfError(error, 'No se pudo mover la cita.');
+          closeMoveAppointmentModal();
+          appointmentsFilterDate = newDate;
+          await refreshAdminData();
+          showToast(`Cita movida al ${formatDateEs(newDate)} • ${newTime}.`);
+        } catch (err) {
+          handleApiError(err);
+          updateMoveConfirmState();
+        }
+      });
+    }
+
+    function openApptActionsModal(entry) {
+      if (!entry || !apptActionsModal) return;
+      actionAppointment = entry;
+      const status = entry.status || 'pending';
+      const serviceText = entry.serviceName ? ` • ${entry.serviceName}` : '';
+      if (apptActionsInfo) {
+        apptActionsInfo.innerHTML = `
+          <strong>${escapeHtml(entry.clientName || 'Cliente')}${escapeHtml(serviceText)}</strong>
+          <span>${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(entry.time)} • ${escapeHtml(APPT_STATUS_LABELS[status] || status)}</span>
+        `;
+      }
+      apptActionBtns.forEach((btn) => {
+        btn.classList.toggle('current', btn.dataset.apptAction === status);
+      });
+      apptActionsModal.classList.remove('hidden');
+    }
+
+    function closeApptActionsModal() {
+      if (apptActionsModal) apptActionsModal.classList.add('hidden');
+      actionAppointment = null;
+    }
+
+    async function applyAppointmentStatus(entry, newStatus) {
+      try {
+        if ((entry.status || 'pending') !== newStatus) {
+          const { error } = await sbClient
+            .from('appointments')
+            .update({ status: newStatus })
+            .eq('id', entry.id);
+          if (error?.code === '23505') {
+            throw new Error('Ya hay otra cita activa en ese horario.');
+          }
+          throwIfError(error, 'No se pudo actualizar la cita.');
+          await refreshAdminData();
+        }
+        closeApptActionsModal();
+        showToast(`Cita ${formatDateEs(entry.date)} ${entry.time} marcada como ${APPT_STATUS_LABELS[newStatus] || newStatus}.`);
+      } catch (err) {
+        handleApiError(err);
+      }
+    }
+
+    if (apptActionsModal) {
+      closeApptActionsModalBtn?.addEventListener('click', closeApptActionsModal);
+      apptActionsModal.addEventListener('click', (e) => {
+        if (e.target === apptActionsModal) closeApptActionsModal();
+      });
+      apptActionBtns.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!actionAppointment) return;
+          const action = btn.dataset.apptAction;
+          const appointment = actionAppointment;
+          if (action === 'move') {
+            closeApptActionsModal();
+            openMoveAppointmentModal(appointment);
+            return;
+          }
+          await applyAppointmentStatus(appointment, action);
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !apptActionsModal.classList.contains('hidden')) {
+          closeApptActionsModal();
+        }
+      });
+    }
+
+    function renderAdminAppointments() {
+      if (!adminAppointmentsList || !adminState.data) return;
+      const allEntries = adminState.data.appointments || [];
+      const entries = appointmentsFilterDate
+        ? allEntries.filter((entry) => entry.date === appointmentsFilterDate)
+        : allEntries;
+      adminAppointmentsList.innerHTML = '';
+
+      if (apptDatesGrid) {
+        if (apptDatesGrid.children.length !== ADMIN_UPCOMING_DATES.length) {
+          apptDatesGrid.innerHTML = '';
+          ADMIN_UPCOMING_DATES.forEach((d) => {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'date-tile';
+            tile.dataset.iso = d.iso;
+            tile.setAttribute('role', 'option');
+            tile.innerHTML = `
+              <span class="date-dow">${d.dow}</span>
+              <span class="date-num">${d.dayNum}</span>
+              <span class="date-spots"></span>
+            `;
+            apptDatesGrid.appendChild(tile);
+          });
+        }
+
+        ADMIN_UPCOMING_DATES.forEach((d, index) => {
+          const tile = apptDatesGrid.children[index];
+          const count = allEntries.filter((entry) => entry.date === d.iso).length;
+          const isSelected = appointmentsFilterDate === d.iso;
+          tile.className = 'date-tile' + (isSelected ? ' selected' : '');
+          tile.setAttribute('aria-selected', String(isSelected));
+          const spots = tile.querySelector('.date-spots');
+          if (spots) {
+            spots.textContent = count === 0 ? 'Sin citas' : `${count} ${count === 1 ? 'cita' : 'citas'}`;
+          }
+        });
+      }
+
+      if (apptDayLabel) {
+        const countText = `${entries.length} cita${entries.length === 1 ? '' : 's'}`;
+        apptDayLabel.textContent = appointmentsFilterDate
+          ? `Mostrando: ${formatDateEs(appointmentsFilterDate)} • ${countText}`
+          : `Mostrando todas las fechas • ${countText}`;
+      }
+      if (apptAllBtn) {
+        apptAllBtn.textContent = appointmentsFilterDate ? 'Ver todas las fechas' : 'Ver por día';
+      }
+
+      if (entries.length === 0) {
+        const message = appointmentsFilterDate
+          ? `No hay citas para el ${formatDateEs(appointmentsFilterDate)}. Usa el carrusel para ver otro día.`
+          : 'No hay citas registradas por el momento.';
+        adminAppointmentsList.innerHTML = `<div class="admin-item"><span class="admin-item-meta">${message}</span></div>`;
+        return;
+      }
+
+      entries.forEach((entry) => {
+        const status = entry.status || 'pending';
+        const row = document.createElement('div');
+        row.className = 'admin-item';
+        const serviceText = entry.serviceName ? ` • ${escapeHtml(entry.serviceName)}` : '';
+        const paymentText = entry.paymentMethod ? ` • ${escapeHtml(entry.paymentMethod)}` : '';
+        const priceText = entry.price !== undefined ? ` • $${escapeHtml(entry.price)}` : '';
+
+        row.innerHTML = `
+          <div class="admin-item-info">
+            <span class="admin-item-title">${escapeHtml(entry.clientName || 'Cliente')}${serviceText}</span>
+            <span class="admin-item-meta">${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(entry.time)}${paymentText}${priceText}</span>
+          </div>
+          <div class="admin-actions">
+            <span class="status-badge ${status}">${escapeHtml(APPT_STATUS_LABELS[status] || status)}</span>
+            <button type="button" class="btn-mini row-menu-btn" aria-label="Opciones de la cita" aria-haspopup="dialog">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5" r="2"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+                <circle cx="12" cy="19" r="2"></circle>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        row.querySelector('.row-menu-btn')?.addEventListener('click', () => openApptActionsModal(entry));
+        adminAppointmentsList.appendChild(row);
+      });
+    }
+
+    if (apptPrevDayBtn) {
+      apptPrevDayBtn.addEventListener('click', () => {
+        if (apptDatesGrid) apptDatesGrid.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+    }
+
+    if (apptNextDayBtn) {
+      apptNextDayBtn.addEventListener('click', () => {
+        if (apptDatesGrid) apptDatesGrid.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+    }
+
+    if (apptDatesGrid) {
+      apptDatesGrid.addEventListener('click', (e) => {
+        const tile = e.target.closest('.date-tile');
+        if (!tile) return;
+        appointmentsFilterDate = tile.dataset.iso;
+        renderAdminAppointments();
+      });
+    }
+
+    if (apptAllBtn) {
+      apptAllBtn.addEventListener('click', () => {
+        appointmentsFilterDate = appointmentsFilterDate ? null : localIsoDate(new Date());
+        renderAdminAppointments();
+      });
+    }
+
+    /* =========================================
+       DÍAS Y CUPOS
+    ========================================= */
+    function renderAdminSchedule() {
+      if (!adminState.data) return;
+      const workingDays = adminState.data.workingDays || [];
+      adminDaysGrid.innerHTML = '';
+      DOW_ES.forEach((label, idx) => {
+        const active = workingDays.includes(idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toggle-chip' + (active ? ' active' : '');
+        btn.dataset.dayIdx = String(idx);
+        btn.textContent = label;
+        btn.addEventListener('click', () => btn.classList.toggle('active'));
+        adminDaysGrid.appendChild(btn);
+      });
+
+      const slots = [...(adminState.data.slots || [])].sort((a, b) => a.time.localeCompare(b.time));
+      adminSlotsList.innerHTML = '';
+
+      if (slots.length === 0) {
+        adminSlotsList.innerHTML = '<div class="admin-item"><span class="admin-item-meta">No hay horas configuradas. Agrega una hora arriba.</span></div>';
+        return;
+      }
+
+      slots.forEach((slot) => {
+        const isActive = Boolean(slot.active);
+        const row = document.createElement('div');
+        row.className = 'admin-item';
+        row.innerHTML = `
+          <div class="admin-item-info" style="flex-direction: row; align-items: center; gap: 10px;">
+            <span class="admin-item-title" style="font-size: 16px; font-variant-numeric: tabular-nums;">${escapeHtml(slot.time)}</span>
+            <span class="status-badge ${isActive ? 'confirmed' : 'cancelled'}">${isActive ? 'Activo' : 'Inactivo'}</span>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn-mini slot-toggle-btn">${isActive ? 'Desactivar' : 'Activar'}</button>
+            <button type="button" class="btn-mini accept slot-save-btn">Modificar</button>
+            <button type="button" class="btn-mini cancel slot-delete-btn">Eliminar</button>
+          </div>
+        `;
+
+        row.querySelector('.slot-toggle-btn').addEventListener('click', async () => {
+          try {
+            const { error } = await sbClient
+              .from('slots')
+              .update({ active: !isActive })
+              .eq('time', slot.time);
+            throwIfError(error, 'No se pudo actualizar el cupo.');
+            await refreshAdminData();
+            showToast(`Cupo ${slot.time} ${!isActive ? 'activado' : 'desactivado'}.`);
+          } catch (err) {
+            handleApiError(err);
+          }
+        });
+
+        row.querySelector('.slot-save-btn').addEventListener('click', () => {
+          openTimePickerModal(`Modificar cupo (${slot.time})`, slot.time, async (newTime) => {
+            if (newTime === slot.time) {
+              showToast('La hora no ha cambiado.');
+              return;
+            }
+            try {
+              const { error } = await sbClient
+                .from('slots')
+                .update({ time: newTime })
+                .eq('time', slot.time);
+              throwIfError(error, 'Ya existe un cupo con esa hora.');
+              await refreshAdminData();
+              showToast(`Hora modificada de ${slot.time} a ${newTime}.`);
+            } catch (err) {
+              handleApiError(err);
+            }
+          });
+        });
+
+        row.querySelector('.slot-delete-btn').addEventListener('click', async () => {
+          try {
+            const { error } = await sbClient
+              .from('slots')
+              .delete()
+              .eq('time', slot.time);
+            throwIfError(error, 'No se pudo eliminar el cupo.');
+            await refreshAdminData();
+            showToast(`Hora ${slot.time} eliminada.`);
+          } catch (err) {
+            handleApiError(err);
+          }
+        });
+
+        adminSlotsList.appendChild(row);
+      });
+    }
+
+    /* =========================================
+       DESCANSOS
+    ========================================= */
+    function renderAdminBreaks() {
+      if (!adminBreaksList || !adminState.data) return;
+      const breaks = adminState.data.breaks || [];
+
+      if (breaks.length === 0) {
+        adminBreaksList.innerHTML = '<div class="admin-item"><span class="admin-item-meta">No hay bloques de descanso configurados.</span></div>';
+        return;
+      }
+
+      adminBreaksList.innerHTML = '';
+      breaks.forEach((brk) => {
+        const row = document.createElement('div');
+        row.className = 'admin-item';
+        row.innerHTML = `
+          <div class="admin-item-info">
+            <span class="admin-item-title">${escapeHtml(formatDateEs(brk.date))} • ${escapeHtml(brk.time)}</span>
+            <span class="admin-item-meta">${escapeHtml(brk.reason || 'Descanso')}</span>
+          </div>
+          <button type="button" class="btn-mini cancel">Eliminar</button>
+        `;
+        row.querySelector('button').addEventListener('click', async () => {
+          try {
+            const { error } = await sbClient
+              .from('breaks')
+              .delete()
+              .eq('id', brk.id);
+            throwIfError(error, 'No se pudo eliminar el descanso.');
+            await refreshAdminData();
+            showToast('Descanso eliminado.');
+          } catch (err) {
+            handleApiError(err);
+          }
+        });
+        adminBreaksList.appendChild(row);
+      });
+    }
+
+    function renderBreakHoursGrid() {
+      const availableTimes = getAllSlots();
+      breakHoursGrid.innerHTML = '';
+
+      if (availableTimes.length === 0) {
+        breakHoursGrid.innerHTML = '<span class="admin-item-meta" style="grid-column: 1 / -1;">No hay horas configuradas en Días y Cupos.</span>';
+        return;
+      }
+
+      availableTimes.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'time-quick-btn' + (selectedBreakHours.has(t) ? ' active' : '');
+        btn.textContent = t;
+        btn.addEventListener('click', () => {
+          if (selectedBreakHours.has(t)) {
+            selectedBreakHours.delete(t);
+            btn.classList.remove('active');
+          } else {
+            selectedBreakHours.add(t);
+            btn.classList.add('active');
+          }
+        });
+        breakHoursGrid.appendChild(btn);
+      });
+    }
+
+    function openBreakPickerModal() {
+      if (!modalBreakDateInput.value) {
+        const now = new Date();
+        const localIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+        modalBreakDateInput.value = localIso;
+      }
+      selectedBreakHours = new Set();
+      modalBreakReasonInput.value = '';
+      renderBreakHoursGrid();
+      breakPickerModal.classList.remove('hidden');
+    }
+
+    function closeBreakPickerModal() {
+      breakPickerModal.classList.add('hidden');
+    }
+
+    openBreakModalBtn.addEventListener('click', openBreakPickerModal);
+    closeBreakModalBtn.addEventListener('click', closeBreakPickerModal);
+    cancelBreakModalBtn.addEventListener('click', closeBreakPickerModal);
+    breakPickerModal.addEventListener('click', (e) => {
+      if (e.target === breakPickerModal) closeBreakPickerModal();
+    });
+    breakSelectAllBtn.addEventListener('click', () => {
+      selectedBreakHours = new Set(getAllSlots());
+      renderBreakHoursGrid();
+    });
+    breakClearAllBtn.addEventListener('click', () => {
+      selectedBreakHours = new Set();
+      renderBreakHoursGrid();
+    });
+    confirmBreakModalBtn.addEventListener('click', async () => {
+      const date = modalBreakDateInput.value;
+      const reason = modalBreakReasonInput.value.trim();
+      if (!date) {
+        showToast('Selecciona una fecha.');
+        return;
+      }
+      if (selectedBreakHours.size === 0) {
+        showToast('Selecciona al menos una hora.');
+        return;
+      }
+      try {
+        const times = Array.from(selectedBreakHours).sort();
+        const existing = new Set(
+          (adminState.data?.breaks || [])
+            .filter((item) => item.date === date)
+            .map((item) => item.time)
+        );
+        const newTimes = times.filter((time) => !existing.has(time));
+        let added = 0;
+        if (newTimes.length > 0) {
+          const { data, error } = await sbClient
+            .from('breaks')
+            .insert(newTimes.map((time) => ({ date, time, reason })))
+            .select('id');
+          throwIfError(error, 'Alguna de esas horas ya estaba bloqueada para esa fecha.');
+          added = data?.length || 0;
+        }
+        await refreshAdminData();
+        closeBreakPickerModal();
+        showToast(
+          added === 1
+            ? '1 bloque de descanso agregado.'
+            : added > 1
+              ? `${added} bloques de descanso agregados.`
+              : 'Esas horas ya estaban bloqueadas para esa fecha.'
+        );
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    /* =========================================
+       SERVICIOS Y PRECIOS
+    ========================================= */
+    function openServiceModal(service = null) {
+      if (service) {
+        editingServiceId = service.id;
+        serviceModalTitle.textContent = 'Modificar servicio';
+        serviceNameInput.value = service.name;
+        servicePriceInput.value = service.price;
+        serviceDurationInput.value = service.duration || '';
+      } else {
+        editingServiceId = null;
+        serviceModalTitle.textContent = 'Agregar nuevo servicio';
+        serviceNameInput.value = '';
+        servicePriceInput.value = '';
+        serviceDurationInput.value = '';
+      }
+      serviceModal.classList.remove('hidden');
+      setTimeout(() => serviceNameInput.focus(), 50);
+    }
+
+    function closeServiceModal() {
+      serviceModal.classList.add('hidden');
+      editingServiceId = null;
+    }
+
+    function renderAdminServices() {
+      if (!adminServicesList || !adminState.data) return;
+      const services = adminState.data.services || [];
+      adminServicesList.innerHTML = '';
+
+      if (services.length === 0) {
+        adminServicesList.innerHTML = '<div class="admin-item"><span class="admin-item-meta">No hay servicios configurados. Agrega uno arriba.</span></div>';
+        return;
+      }
+
+      services.forEach((srv) => {
+        const row = document.createElement('div');
+        row.className = 'admin-item';
+        const durationText = srv.duration ? ` • ${escapeHtml(srv.duration)}` : '';
+        row.innerHTML = `
+          <div class="admin-item-info">
+            <span class="admin-item-title">${escapeHtml(srv.name)}</span>
+            <span class="admin-item-meta">$${escapeHtml(Number(srv.price).toFixed(2).replace(/\.00$/, ''))} USD${durationText}</span>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn-mini accept edit-srv-btn">Modificar</button>
+            <button type="button" class="btn-mini cancel del-srv-btn">Eliminar</button>
+          </div>
+        `;
+
+        row.querySelector('.edit-srv-btn').addEventListener('click', () => openServiceModal(srv));
+        row.querySelector('.del-srv-btn').addEventListener('click', async () => {
+          try {
+            const { error } = await sbClient
+              .from('services')
+              .delete()
+              .eq('id', srv.id);
+            throwIfError(error, 'No se pudo eliminar el servicio.');
+            await refreshAdminData();
+            showToast(`Servicio "${srv.name}" eliminado.`);
+          } catch (err) {
+            handleApiError(err);
+          }
+        });
+
+        adminServicesList.appendChild(row);
+      });
+    }
+
+    openNewServiceModalBtn.addEventListener('click', () => openServiceModal(null));
+    closeServiceModalBtn.addEventListener('click', closeServiceModal);
+    cancelServiceModalBtn.addEventListener('click', closeServiceModal);
+    serviceModal.addEventListener('click', (e) => {
+      if (e.target === serviceModal) closeServiceModal();
+    });
+    confirmServiceModalBtn.addEventListener('click', async () => {
+      const name = serviceNameInput.value.trim();
+      const price = Number(servicePriceInput.value);
+      const duration = serviceDurationInput.value.trim();
+
+      if (!name) {
+        showToast('Escribe el nombre del servicio.');
+        return;
+      }
+      if (Number.isNaN(price) || price < 0) {
+        showToast('Ingresa un precio válido.');
+        return;
+      }
+
+      try {
+        if (editingServiceId) {
+          const { error } = await sbClient
+            .from('services')
+            .update({ name, price, duration })
+            .eq('id', editingServiceId);
+          throwIfError(error, 'No se pudo actualizar el servicio.');
+          showToast(`Servicio "${name}" actualizado.`);
+        } else {
+          const { error } = await sbClient
+            .from('services')
+            .insert({ name, price, duration });
+          throwIfError(error, 'No se pudo agregar el servicio.');
+          showToast(`Servicio "${name}" agregado.`);
+        }
+        await refreshAdminData();
+        closeServiceModal();
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    /* =========================================
+       NEGOCIO, WHATSAPP Y PAGO MÓVIL
+    ========================================= */
+    function renderAdminBusiness() {
+      if (!adminState.data) return;
+      const settings = getSettings();
+      if (!settings) return;
+      bizLocationInput.value = settings.location || '';
+      bizHoursInput.value = settings.hours || '';
+      bizVesRateInput.value = settings.vesRate ?? '';
+    }
+
+    function renderAdminWhatsapp() {
+      if (!adminState.data) return;
+      const settings = getSettings();
+      if (!settings) return;
+      waNumberInput.value = settings.whatsappNumber || '';
+      waMessageInput.value = settings.whatsappMessage || '';
+    }
+
+    function getCurrentPmImage() {
+      if (pmImageDraft !== null) return pmImageDraft;
+      return getSettings()?.pagoMovil?.image || '';
+    }
+
+    function updatePmImagePreview() {
+      if (!pmImagePreview || !pmImagePreviewImg) return;
+      const image = getCurrentPmImage();
+      if (image) {
+        pmImagePreviewImg.src = image;
+        pmImagePreview.classList.remove('hidden');
+      } else {
+        pmImagePreviewImg.removeAttribute('src');
+        pmImagePreview.classList.add('hidden');
+      }
+    }
+
+    function renderAdminPagoMovil() {
+      if (!adminState.data) return;
+      const pm = getSettings()?.pagoMovil || {};
+      pmCedulaInput.value = pm.cedula || '';
+      pmTelefonoInput.value = pm.telefono || '';
+      pmBancoInput.value = pm.banco || '';
+      pmImageDraft = null;
+      if (pmImageInput) pmImageInput.value = '';
+      updatePmImagePreview();
+    }
+
+    if (pmImageInput) {
+      pmImageInput.addEventListener('change', () => {
+        const file = pmImageInput.files && pmImageInput.files[0];
+        if (!file) return;
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+          pmImageInput.value = '';
+          showToast('Selecciona una imagen PNG, JPG o WEBP.');
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          pmImageInput.value = '';
+          showToast('La imagen no puede superar los 2 MB.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          pmImageDraft = String(reader.result || '');
+          updatePmImagePreview();
+        };
+        reader.onerror = () => {
+          pmImageInput.value = '';
+          showToast('No se pudo leer la imagen.');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (removePmImageBtn) {
+      removePmImageBtn.addEventListener('click', () => {
+        pmImageDraft = '';
+        if (pmImageInput) pmImageInput.value = '';
+        updatePmImagePreview();
+      });
+    }
+
+    adminBusinessForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const { error } = await sbClient
+          .from('settings')
+          .update({
+            location: bizLocationInput.value.trim(),
+            hours: bizHoursInput.value.trim(),
+            ves_rate: Number(bizVesRateInput.value)
+          })
+          .eq('id', 1);
+        throwIfError(error, 'No se pudieron actualizar los datos de la barbería.');
+        await refreshAdminData();
+        showToast('Datos de la barbería actualizados.');
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    adminWhatsappForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const { error } = await sbClient
+          .from('settings')
+          .update({
+            whatsapp: waNumberInput.value.trim(),
+            whatsapp_message: waMessageInput.value
+          })
+          .eq('id', 1);
+        throwIfError(error, 'No se pudo actualizar WhatsApp.');
+        await refreshAdminData();
+        showToast('Número y mensaje de WhatsApp actualizados.');
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    adminPmForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const updates = {
+          pm_cedula: pmCedulaInput.value.trim(),
+          pm_telefono: pmTelefonoInput.value.trim(),
+          pm_banco: pmBancoInput.value.trim()
+        };
+        if (pmImageDraft !== null) {
+          updates.pm_image = pmImageDraft;
+        }
+        const { error } = await sbClient
+          .from('settings')
+          .update(updates)
+          .eq('id', 1);
+        throwIfError(error, 'No se pudieron actualizar los datos de Pago Móvil.');
+        await refreshAdminData();
+        showToast('Datos de Pago Móvil actualizados.');
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    /* =========================================
+       RENDER GLOBAL DEL PANEL
+    ========================================= */
+    function renderAdminAll() {
+      renderAdminAppointments();
+      renderAdminSchedule();
+      renderAdminServices();
+      renderAdminBreaks();
+      renderAdminBusiness();
+      renderAdminWhatsapp();
+      renderAdminPagoMovil();
+    }
+
+    async function cleanupPastConfirmedAppointments() {
+      if (!sbClient || !isAdminLoggedIn()) return 0;
+      const today = caracasTodayIso();
+      if (lastPastCleanupDate === today) return 0;
+      try {
+        const { data, error } = await sbClient
+          .from('appointments')
+          .delete()
+          .eq('status', 'confirmed')
+          .lt('date', today)
+          .select('id');
+        if (error) return 0;
+        lastPastCleanupDate = today;
+        return (data || []).length;
+      } catch {
+        return 0;
+      }
+    }
+
+    async function refreshAdminData() {
+      if (!sbClient) {
+        throw new Error('Configura la URL y la anon key en supabase-config.js.');
+      }
+      const deletedPast = await cleanupPastConfirmedAppointments();
+      const [settingsRes, servicesRes, daysRes, slotsRes, breaksRes, apptsRes] = await Promise.all([
+        sbClient.from('settings').select('*').eq('id', 1).single(),
+        sbClient.from('services').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
+        sbClient.from('working_days').select('day_index').order('day_index', { ascending: true }),
+        sbClient.from('slots').select('*').order('time', { ascending: true }),
+        sbClient.from('breaks').select('*').order('date', { ascending: true }).order('time', { ascending: true }),
+        sbClient.from('appointments').select('*').order('date', { ascending: true }).order('time', { ascending: true })
+      ]);
+      throwIfError(settingsRes.error, 'No se pudo cargar la configuración.');
+      throwIfError(servicesRes.error, 'No se pudieron cargar los servicios.');
+      throwIfError(daysRes.error, 'No se pudieron cargar los días de atención.');
+      throwIfError(slotsRes.error, 'No se pudieron cargar los cupos.');
+      throwIfError(breaksRes.error, 'No se pudieron cargar los descansos.');
+      throwIfError(apptsRes.error, 'No se pudieron cargar las citas.');
+
+      adminState.data = {
+        settings: mapSettingsRow(settingsRes.data),
+        services: (servicesRes.data || []).map((srv) => ({
+          id: srv.id,
+          name: srv.name,
+          price: Number(srv.price),
+          duration: srv.duration || ''
+        })),
+        workingDays: (daysRes.data || []).map((row) => row.day_index),
+        slots: (slotsRes.data || []).map((slot) => ({
+          time: slot.time,
+          active: Boolean(slot.active)
+        })),
+        breaks: (breaksRes.data || []).map((brk) => ({
+          id: brk.id,
+          date: brk.date,
+          time: brk.time,
+          reason: brk.reason || ''
+        })),
+        appointments: (apptsRes.data || []).map((entry) => ({
+          id: entry.id,
+          firstName: entry.first_name,
+          lastName: entry.last_name,
+          clientName: entry.client_name,
+          date: entry.date,
+          time: entry.time,
+          serviceId: entry.service_id,
+          serviceName: entry.service_name,
+          price: Number(entry.price),
+          paymentMethod: entry.payment_method,
+          status: entry.status,
+          createdAt: entry.created_at
+        }))
+      };
+      renderAdminAll();
+      if (deletedPast > 0) {
+        showToast(`Se eliminaron ${deletedPast} cita${deletedPast === 1 ? '' : 's'} aceptada${deletedPast === 1 ? '' : 's'} de días anteriores.`);
+      }
+    }
+
+    function setAdminSidebarOpen(open) {
+      if (!adminMain) return;
+      adminMain.classList.toggle('sidebar-open', open);
+      if (openAdminSidebarBtn) openAdminSidebarBtn.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    if (openAdminSidebarBtn) {
+      openAdminSidebarBtn.addEventListener('click', () => setAdminSidebarOpen(true));
+    }
+    if (closeAdminSidebarBtn) {
+      closeAdminSidebarBtn.addEventListener('click', () => setAdminSidebarOpen(false));
+    }
+    if (adminSidebarBackdrop) {
+      adminSidebarBackdrop.addEventListener('click', () => setAdminSidebarOpen(false));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && adminMain?.classList.contains('sidebar-open')) {
+        setAdminSidebarOpen(false);
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 860 && adminMain?.classList.contains('sidebar-open')) {
+        setAdminSidebarOpen(false);
+      }
+    });
+
+    adminTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.dataset.adminTab;
+        adminTabs.forEach((t) => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        setAdminSidebarOpen(false);
+        ['tabCitas', 'tabHorarios', 'tabServicios', 'tabDescansos', 'tabNegocio', 'tabWhatsapp', 'tabPagoMovil'].forEach((id) => {
+          const panel = document.getElementById(id);
+          if (panel) panel.classList.toggle('hidden', id !== targetId);
+        });
+      });
+    });
+
+    addSlotBtn.addEventListener('click', async () => {
+      if (!selectedNewSlot) {
+        openTimePickerModal('Elegir nueva hora / cupo', '09:00', (chosen) => {
+          selectedNewSlot = chosen;
+          newSlotPreviewText.textContent = chosen;
+        });
+        showToast('Selecciona una hora para agregar.');
+        return;
+      }
+      try {
+        const { error } = await sbClient
+          .from('slots')
+          .insert({ time: selectedNewSlot, active: true });
+        throwIfError(error, 'Ya existe un cupo con esa hora.');
+        const addedTime = selectedNewSlot;
+        selectedNewSlot = '';
+        newSlotPreviewText.textContent = 'Seleccionar hora...';
+        await refreshAdminData();
+        showToast(`Hora ${addedTime} agregada como cupo activo.`);
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    saveScheduleBtn.addEventListener('click', async () => {
+      const selectedDays = Array.from(adminDaysGrid.querySelectorAll('.toggle-chip.active')).map((b) => Number(b.dataset.dayIdx));
+      try {
+        const { error } = await sbClient.rpc('replace_working_days', { p_days: selectedDays });
+        throwIfError(error, 'No se pudieron guardar los días de atención.');
+        await refreshAdminData();
+        showToast('Días y cupos guardados.');
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    /* =========================================
+       LOGIN, REGISTRO Y SESIÓN
+    ========================================= */
+    function mapAuthUser(user) {
+      if (!user) return null;
+      return {
+        id: user.id,
+        name: user.user_metadata?.name || user.email || 'Usuario',
+        email: user.email || ''
+      };
+    }
+
+    function updateAuthUI() {
+      if (openAuthModalBtn) {
+        openAuthModalBtn.textContent = adminState.session?.name || 'Iniciar sesión';
+        openAuthModalBtn.classList.toggle('hidden', Boolean(adminState.session));
+      }
+      if (logoutBtn) {
+        logoutBtn.classList.toggle('hidden', !isAdminLoggedIn());
+      }
+    }
+
+    function setAuthMode(mode) {
+      const isLogin = mode === 'login';
+      authTabLogin.classList.toggle('active', isLogin);
+      authTabRegister.classList.toggle('active', !isLogin);
+      loginForm.classList.toggle('hidden', !isLogin);
+      registerForm.classList.toggle('hidden', isLogin);
+    }
+
+    function openAuthModal(mode = 'login') {
+      setAuthMode(mode);
+      authModal.classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      authModal.classList.add('hidden');
+    }
+
+    openAuthModalBtn.addEventListener('click', () => openAuthModal('login'));
+    authTabLogin.addEventListener('click', () => setAuthMode('login'));
+    authTabRegister.addEventListener('click', () => setAuthMode('register'));
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        clearAdminSessionMeta();
+        try {
+          if (sbClient) await sbClient.auth.signOut();
+        } catch {
+          // La sesión local se limpia aunque Supabase no responda.
+        }
+        adminState.session = null;
+        adminState.data = null;
+        updateAuthUI();
+        showLoggedOutState();
+        openAuthModal('login');
+        showToast('Sesión cerrada.');
+      });
+    }
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regNameInput').value.trim();
+      const email = document.getElementById('regEmailInput').value.trim().toLowerCase();
+      const code = document.getElementById('regCodeInput').value.trim();
+      const password = document.getElementById('regPasswordInput').value;
+
+      if (!name || !email || !code || password.length < 6) {
+        showToast('Completa todos los campos correctamente.');
+        return;
+      }
+
+      if (!sbClient) {
+        showToast('Configura la URL y la anon key en supabase-config.js.');
+        return;
+      }
+
+      try {
+        const { data: signUpData, error: signUpError } = await sbClient.auth.signUp({
+          email,
+          password,
+          options: { data: { name, code } }
+        });
+        if (signUpError) throw new Error(authErrorMessage(signUpError));
+
+        registerForm.reset();
+        if (!signUpData.session) {
+          closeAuthModal();
+          showToast('Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.');
+          return;
+        }
+
+        adminState.session = mapAuthUser(signUpData.user);
+        const sessionActive = await beginAdminSession();
+        updateAuthUI();
+        if (!sessionActive) return;
+        closeAuthModal();
+        showToast(`Cuenta creada. ¡Bienvenido, ${name}!`);
+        await refreshAdminData();
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('loginPasswordInput').value;
+
+      if (!sbClient) {
+        showToast('Configura la URL y la anon key en supabase-config.js.');
+        return;
+      }
+
+      try {
+        const { data: signInData, error: signInError } = await sbClient.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (signInError) throw new Error(authErrorMessage(signInError));
+
+        adminState.session = mapAuthUser(signInData.user);
+        const sessionActive = await beginAdminSession();
+        updateAuthUI();
+        if (!sessionActive) return;
+        loginForm.reset();
+        closeAuthModal();
+        showToast(`Sesión iniciada como ${adminState.session.name}.`);
+        await refreshAdminData();
+      } catch (err) {
+        handleApiError(err);
+      }
+    });
+
+    async function verifyAdminSessionStillActive() {
+      if (!isAdminLoggedIn()) return false;
+      const stored = readAdminSessionExpiry();
+      if (stored !== null && stored <= Date.now()) {
+        await expireAdminSession();
+        return false;
+      }
+      const expiresAt = await syncAdminSessionExpiry();
+      if (!isAdminLoggedIn()) return false;
+      if (expiresAt <= Date.now()) {
+        await expireAdminSession();
+        return false;
+      }
+      return true;
+    }
+
+    setInterval(async () => {
+      if (!isAdminLoggedIn()) return;
+      if (!(await verifyAdminSessionStillActive())) return;
+      if (lastPastCleanupDate !== caracasTodayIso()) {
+        refreshAdminData().catch(() => {});
+      }
+    }, 60000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isAdminLoggedIn()) {
+        verifyAdminSessionStillActive().catch(() => {});
+      }
+    });
+
+    async function initAdmin() {
+      updateAuthUI();
+      if (!sbClient) {
+        showLoggedOutState();
+        openAuthModal('login');
+        showToast('Configura la URL y la anon key en supabase-config.js.');
+        return;
+      }
+      try {
+        const { data: sessionData, error: sessionError } = await sbClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        adminState.session = mapAuthUser(sessionData.session?.user);
+        updateAuthUI();
+        if (adminState.session) {
+          const expiresAt = await syncAdminSessionExpiry();
+          if (!adminState.session || expiresAt <= Date.now()) {
+            await expireAdminSession();
+            return;
+          }
+          closeAuthModal();
+          await refreshAdminData();
+        } else {
+          clearAdminSessionMeta();
+          updateAuthUI();
+          showLoggedOutState();
+          openAuthModal('login');
+        }
+      } catch (err) {
+        adminState.session = null;
+        clearAdminSessionMeta();
+        updateAuthUI();
+        showLoggedOutState();
+        openAuthModal('login');
+        showToast((err && err.message) || 'No se pudo conectar con Supabase.');
+      }
+    }
+
+    initAdmin();
+  </script>
+</body>
+</html>
