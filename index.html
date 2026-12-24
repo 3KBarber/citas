@@ -1951,7 +1951,6 @@
                 <option value="">Selecciona un método de pago</option>
                 <option value="Pago móvil">Pago móvil</option>
                 <option value="Efectivo USD">Efectivo (USD)</option>
-                <option value="Efectivo VES">Efectivo (Bs.)</option>
                 <option value="Punto de venta">Punto de venta</option>
               </select>
             </div>
@@ -2074,7 +2073,6 @@
         hours: '',
         whatsappNumber: '',
         whatsappMessage: '',
-        vesRate: 0,
         pagoMovil: { cedula: '', telefono: '', banco: '', image: '' }
       },
       services: [],
@@ -2450,7 +2448,7 @@
       pillStep3.className = 'step-pill' + (step === 3 ? ' active' : '');
 
       if (step === 2) {
-        chosenDateTimeLabel.textContent = `${formatDateEs(state.date)} • ${state.time}`;
+        chosenDateTimeLabel.textContent = `${formatDateEs(state.date)} • ${formatTime12(state.time)}`;
         renderServices();
       }
       if (step === 3) {
@@ -2508,7 +2506,7 @@
           btn.className = 'slot-btn';
           btn.dataset.time = time;
           btn.innerHTML = `
-            <span class="slot-time">${time}</span>
+            <span class="slot-time">${formatTime12(time)}</span>
             <span class="slot-state"></span>
           `;
           slotsGrid.appendChild(btn);
@@ -2542,8 +2540,16 @@
     }
 
     function formatVes(priceUsd) {
-      const ves = (Number(priceUsd) * Number(appData.settings.vesRate || 0)).toFixed(2);
-      return `Bs. ${ves}`;
+      return `$${Number(priceUsd).toFixed(2)}`;
+    }
+
+    function formatTime12(time) {
+      if (!time || !/^\d{2}:\d{2}$/.test(time)) return time;
+      let [hours, minutes] = time.split(':').map(Number);
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      return `${hours}:${String(minutes).padStart(2, '0')} ${ampm}`;
     }
 
     function buildWhatsAppUrl(booking) {
@@ -2551,7 +2557,7 @@
       const vars = {
         cliente: booking.clientName || '',
         fecha: formatDateEs(booking.date),
-        hora: booking.time || '',
+        hora: formatTime12(booking.time) || '',
         servicio: booking.serviceName || '',
         precio: String(booking.price ?? ''),
         precio_bs: formatVes(booking.price),
@@ -2602,9 +2608,9 @@
       if (!state.service) return;
       summaryBox.innerHTML = `
         <div class="summary-item"><small>Fecha</small><strong>${escapeHtml(formatDateEs(state.date))}</strong></div>
-        <div class="summary-item"><small>Hora</small><strong>${escapeHtml(state.time)}</strong></div>
+        <div class="summary-item"><small>Hora</small><strong>${escapeHtml(formatTime12(state.time))}</strong></div>
         <div class="summary-item"><small>Servicio</small><strong>${escapeHtml(state.service.name)}</strong></div>
-        <div class="summary-item"><small>Total</small><strong>$${escapeHtml(state.service.price)} USD / ${escapeHtml(formatVes(state.service.price))}</strong></div>
+        <div class="summary-item"><small>Total</small><strong>$${escapeHtml(state.service.price)}</strong></div>
       `;
     }
 
@@ -2729,7 +2735,7 @@
 
           step3Card.classList.add('hidden');
           confirmBox.classList.remove('hidden');
-          confirmText.textContent = `Tu cupo para el ${formatDateEs(booking.date)} a las ${booking.time} (${booking.serviceName} - $${booking.price} / ${formatVes(booking.price)}) quedó guardado en la página como "Pendiente por revisar".`;
+          confirmText.textContent = `Tu cupo para el ${formatDateEs(booking.date)} a las ${formatTime12(booking.time)} (${booking.serviceName} - $${booking.price}) quedó guardado en la página como "Pendiente por revisar".`;
 
           if (waWindow) {
             waWindow.location.href = state.lastWaUrl;
