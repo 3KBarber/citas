@@ -2450,10 +2450,7 @@
               <label for="bizHoursInput">Horario visible</label>
               <input type="text" id="bizHoursInput" placeholder="Ej: Lun - Sáb: 9:00 - 21:00" required />
             </div>
-            <div class="field">
-              <label for="bizVesRateInput">Tasa de cambio (Bs. por USD)</label>
-              <input type="number" id="bizVesRateInput" min="0" step="0.01" required />
-            </div>
+            
           </div>
           <div class="step-actions">
             <button type="submit" class="btn-light" style="color: #ffffff; background: var(--chrome-dark);">Guardar datos de la barbería</button>
@@ -2910,7 +2907,6 @@
         hours: row.hours || '',
         whatsappNumber: row.whatsapp || '',
         whatsappMessage: row.whatsapp_message || '',
-        vesRate: Number(row.ves_rate || 0),
         pagoMovil: {
           cedula: row.pm_cedula || '',
           telefono: row.pm_telefono || '',
@@ -3118,6 +3114,15 @@
       return (adminState.data?.slots || []).map((s) => s.time).sort();
     }
 
+    function formatTime12(time) {
+      if (!time || !/^\d{2}:\d{2}$/.test(time)) return time;
+      let [hours, minutes] = time.split(':').map(Number);
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      return `${hours}:${String(minutes).padStart(2, '0')} ${ampm}`;
+    }
+
     function isAdminLoggedIn() {
       return Boolean(adminState.session);
     }
@@ -3149,7 +3154,7 @@
       const formatted = `${pad2(modalHour)}:${pad2(modalMin)}`;
       modalHourVal.textContent = pad2(modalHour);
       modalMinVal.textContent = pad2(modalMin);
-      timeModalPreview.textContent = formatted;
+      timeModalPreview.textContent = formatTime12(formatted);
       timeQuickGrid.querySelectorAll('.time-quick-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.time === formatted);
       });
@@ -3164,7 +3169,7 @@
           btn.type = 'button';
           btn.className = 'time-quick-btn';
           btn.dataset.time = t;
-          btn.textContent = t;
+          btn.textContent = formatTime12(t);
           btn.addEventListener('click', () => {
             modalHour = h;
             modalMin = Number(m);
@@ -3227,7 +3232,7 @@
       openNewSlotModalBtn.addEventListener('click', () => {
         openTimePickerModal('Elegir nueva hora / cupo', selectedNewSlot || '09:00', (chosen) => {
           selectedNewSlot = chosen;
-          newSlotPreviewText.textContent = chosen;
+          newSlotPreviewText.textContent = formatTime12(chosen);
         });
       });
     }
@@ -3310,7 +3315,7 @@
       } else if (isSame) {
         moveApptHint.textContent = 'Elige una fecha u hora diferente a la actual.';
       } else {
-        moveApptHint.textContent = `Nueva fecha: ${formatDateEs(moveSelectedDate)} • ${moveSelectedTime}`;
+        moveApptHint.textContent = `Nueva fecha: ${formatDateEs(moveSelectedDate)} • ${formatTime12(moveSelectedTime)}`;
       }
     }
 
@@ -3373,7 +3378,7 @@
         btn.className = 'slot-btn' + (time === moveSelectedTime ? ' selected' : '');
         const isCurrentSlot = moveSelectedDate === movingAppointment.date && time === movingAppointment.time;
         btn.innerHTML = `
-          <span class="slot-time">${escapeHtml(time)}</span>
+          <span class="slot-time">${formatTime12(time)}</span>
           <span class="slot-state">${isCurrentSlot ? 'Hora actual' : 'Disponible'}</span>
         `;
         btn.addEventListener('click', () => {
@@ -3427,7 +3432,7 @@
         const serviceText = entry.serviceName ? ` • ${escapeHtml(entry.serviceName)}` : '';
         moveApptInfo.innerHTML = `
           <strong>${escapeHtml(entry.clientName || 'Cliente')}${serviceText}</strong>
-          <span>Fecha actual: ${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(entry.time)}</span>
+          <span>Fecha actual: ${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(formatTime12(entry.time))}</span>
         `;
       }
       renderMoveDays();
@@ -3492,7 +3497,7 @@
       if (apptActionsInfo) {
         apptActionsInfo.innerHTML = `
           <strong>${escapeHtml(entry.clientName || 'Cliente')}${escapeHtml(serviceText)}</strong>
-          <span>${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(entry.time)} • ${escapeHtml(APPT_STATUS_LABELS[status] || status)}</span>
+          <span>${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(formatTime12(entry.time))} • ${escapeHtml(APPT_STATUS_LABELS[status] || status)}</span>
         `;
       }
       apptActionBtns.forEach((btn) => {
@@ -3520,7 +3525,7 @@
           await refreshAdminData();
         }
         closeApptActionsModal();
-        showToast(`Cita ${formatDateEs(entry.date)} ${entry.time} marcada como ${APPT_STATUS_LABELS[newStatus] || newStatus}.`);
+        showToast(`Cita ${formatDateEs(entry.date)} ${formatTime12(entry.time)} marcada como ${APPT_STATUS_LABELS[newStatus] || newStatus}.`);
       } catch (err) {
         handleApiError(err);
       }
@@ -3619,7 +3624,7 @@
         row.innerHTML = `
           <div class="admin-item-info">
             <span class="admin-item-title">${escapeHtml(entry.clientName || 'Cliente')}${serviceText}</span>
-            <span class="admin-item-meta">${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(entry.time)}${paymentText}${priceText}</span>
+            <span class="admin-item-meta">${escapeHtml(formatDateEs(entry.date))} • ${escapeHtml(formatTime12(entry.time))}${paymentText}${priceText}</span>
           </div>
           <div class="admin-actions">
             <span class="status-badge ${status}">${escapeHtml(APPT_STATUS_LABELS[status] || status)}</span>
@@ -3698,7 +3703,7 @@
         row.className = 'admin-item';
         row.innerHTML = `
           <div class="admin-item-info" style="flex-direction: row; align-items: center; gap: 10px;">
-            <span class="admin-item-title" style="font-size: 16px; font-variant-numeric: tabular-nums;">${escapeHtml(slot.time)}</span>
+            <span class="admin-item-title" style="font-size: 16px; font-variant-numeric: tabular-nums;">${escapeHtml(formatTime12(slot.time))}</span>
             <span class="status-badge ${isActive ? 'confirmed' : 'cancelled'}">${isActive ? 'Activo' : 'Inactivo'}</span>
           </div>
           <div class="admin-actions">
@@ -3716,7 +3721,7 @@
               .eq('time', slot.time);
             throwIfError(error, 'No se pudo actualizar el cupo.');
             await refreshAdminData();
-            showToast(`Cupo ${slot.time} ${!isActive ? 'activado' : 'desactivado'}.`);
+            showToast(`Cupo ${formatTime12(slot.time)} ${!isActive ? 'activado' : 'desactivado'}.`);
           } catch (err) {
             handleApiError(err);
           }
@@ -3735,7 +3740,7 @@
                 .eq('time', slot.time);
               throwIfError(error, 'Ya existe un cupo con esa hora.');
               await refreshAdminData();
-              showToast(`Hora modificada de ${slot.time} a ${newTime}.`);
+              showToast(`Hora modificada de ${formatTime12(slot.time)} a ${formatTime12(newTime)}.`);
             } catch (err) {
               handleApiError(err);
             }
@@ -3750,7 +3755,7 @@
               .eq('time', slot.time);
             throwIfError(error, 'No se pudo eliminar el cupo.');
             await refreshAdminData();
-            showToast(`Hora ${slot.time} eliminada.`);
+            showToast(`Hora ${formatTime12(slot.time)} eliminada.`);
           } catch (err) {
             handleApiError(err);
           }
@@ -3778,7 +3783,7 @@
         row.className = 'admin-item';
         row.innerHTML = `
           <div class="admin-item-info">
-            <span class="admin-item-title">${escapeHtml(formatDateEs(brk.date))} • ${escapeHtml(brk.time)}</span>
+            <span class="admin-item-title">${escapeHtml(formatDateEs(brk.date))} • ${escapeHtml(formatTime12(brk.time))}</span>
             <span class="admin-item-meta">${escapeHtml(brk.reason || 'Descanso')}</span>
           </div>
           <button type="button" class="btn-mini cancel">Eliminar</button>
@@ -3813,7 +3818,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'time-quick-btn' + (selectedBreakHours.has(t) ? ' active' : '');
-        btn.textContent = t;
+        btn.textContent = formatTime12(t);
         btn.addEventListener('click', () => {
           if (selectedBreakHours.has(t)) {
             selectedBreakHours.delete(t);
@@ -4020,7 +4025,6 @@
       if (!settings) return;
       bizLocationInput.value = settings.location || '';
       bizHoursInput.value = settings.hours || '';
-      bizVesRateInput.value = settings.vesRate ?? '';
     }
 
     function renderAdminWhatsapp() {
